@@ -1,0 +1,30 @@
+{
+  "kind": "collectionType",
+  "collectionName": "creneaus",
+  "info": {
+    "singularName": "creneau",
+    "pluralName": "creneaus",
+    "displayName": "creneau"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "date": {
+      "type": "date"
+    },
+    "heureDebut": {
+      "type": "time"
+    },
+    "heureFin": {
+      "type": "time"
+    },
+    "reservations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::reservation.reservation",
+      "mappedBy": "creneau"
+    }
+  }
+}

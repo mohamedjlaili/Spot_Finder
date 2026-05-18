@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "assistant_ias",
+  "info": {
+    "singularName": "assistant-ia",
+    "pluralName": "assistant-ias",
+    "displayName": "assistant-ia"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nom": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string"
+    },
+    "interaction_ias": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::interaction-ia.interaction-ia",
+      "mappedBy": "assistant_ia"
+    }
+  }
+}

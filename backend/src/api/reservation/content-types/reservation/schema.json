@@ -1,0 +1,48 @@
+{
+  "kind": "collectionType",
+  "collectionName": "reservations",
+  "info": {
+    "singularName": "reservation",
+    "pluralName": "reservations",
+    "displayName": "reservation"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "dateCreation": {
+      "type": "datetime"
+    },
+    "statut": {
+      "type": "enumeration",
+      "enum": [
+        "en_attente",
+        "valide",
+        "refuse"
+      ],
+      "default": "en_attente"
+    },
+    "commentaire": {
+      "type": "text"
+    },
+    "etudiant": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::etudiant.etudiant",
+      "inversedBy": "reservations"
+    },
+    "salle_etude": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::salle-etude.salle-etude",
+      "inversedBy": "reservations"
+    },
+    "creneau": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::creneau.creneau",
+      "inversedBy": "reservations"
+    }
+  }
+}

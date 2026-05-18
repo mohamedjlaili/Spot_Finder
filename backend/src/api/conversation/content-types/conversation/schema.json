@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "conversations",
+  "info": {
+    "singularName": "conversation",
+    "pluralName": "conversations",
+    "displayName": "conversation"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "datecreation": {
+      "type": "string"
+    },
+    "users_permissions_users": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "plugin::users-permissions.user"
+    },
+    "messages": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::message.message",
+      "mappedBy": "conversation"
+    },
+    "conv_type": {
+      "type": "enumeration",
+      "default": "human",
+      "enum": [
+        "human",
+        "ai"
+      ]
+    },
+    "assistant_ia": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::assistant-ia.assistant-ia"
+    }
+  }
+}

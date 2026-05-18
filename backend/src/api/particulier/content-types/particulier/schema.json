@@ -1,0 +1,26 @@
+{
+  "kind": "collectionType",
+  "collectionName": "particuliers",
+  "info": {
+    "singularName": "particulier",
+    "pluralName": "particuliers",
+    "displayName": "Particulier"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "telephone": {
+      "type": "string"
+    },
+    "adresse": {
+      "type": "text"
+    },
+    "users_permissions_user": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user"
+    }
+  }
+}

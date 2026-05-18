@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "interaction_ias",
+  "info": {
+    "singularName": "interaction-ia",
+    "pluralName": "interaction-ias",
+    "displayName": "interaction-ia"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "question": {
+      "type": "text"
+    },
+    "reponse": {
+      "type": "text"
+    },
+    "date": {
+      "type": "datetime"
+    },
+    "assistant_ia": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::assistant-ia.assistant-ia",
+      "inversedBy": "interaction_ias"
+    },
+    "users_permissions_user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "interaction_ias"
+    }
+  }
+}

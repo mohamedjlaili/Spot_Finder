@@ -1,0 +1,41 @@
+{
+  "kind": "collectionType",
+  "collectionName": "batiments",
+  "info": {
+    "singularName": "batiment",
+    "pluralName": "batiments",
+    "displayName": "batiment"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nom": {
+      "type": "text"
+    },
+    "adresse": {
+      "type": "text"
+    },
+    "description": {
+      "type": "text"
+    },
+    "images": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "manager": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "salle_etudes": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::salle-etude.salle-etude",
+      "mappedBy": "batiment"
+    }
+  }
+}

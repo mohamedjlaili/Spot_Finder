@@ -1,0 +1,34 @@
+{
+  "project_info": {
+    "project_number": "115935434520",
+    "project_id": "spotfinder-492313",
+    "storage_bucket": "spotfinder-492313.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:115935434520:android:dummy",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "115935434520-1bmjtf7m0uqh94eqnin3lm487v8g9jpe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "dummy_api_key_to_pass_gradle_build"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

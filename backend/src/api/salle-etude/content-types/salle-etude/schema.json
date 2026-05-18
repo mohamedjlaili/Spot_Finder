@@ -1,0 +1,56 @@
+{
+  "kind": "collectionType",
+  "collectionName": "salle_etudes",
+  "info": {
+    "singularName": "salle-etude",
+    "pluralName": "salle-etudes",
+    "displayName": "salle-etude"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "nom": {
+      "type": "text"
+    },
+    "capacite": {
+      "type": "integer"
+    },
+    "equipements": {
+      "type": "text"
+    },
+    "etat": {
+      "type": "enumeration",
+      "enum": [
+        "Enumeration (disponible, occupe)"
+      ]
+    },
+    "batiment": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::batiment.batiment",
+      "inversedBy": "salle_etudes"
+    },
+    "reservations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::reservation.reservation",
+      "mappedBy": "salle_etude"
+    },
+    "gestionnaire": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "prix": {
+      "type": "decimal"
+    },
+    "images": {
+      "type": "media",
+      "multiple": true,
+      "required": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}
