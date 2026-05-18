@@ -16,9 +16,9 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
 
   // ── Navigation metadata ─────────────────────────────────────────
   final List<String> _menuTitles = [
-    'Tableau de bord',
-    'Mon Bâtiment',
-    'Réservations',
+    'Dashboard',
+    'My Building',
+    'Reservations',
   ];
 
   final List<IconData> _menuIcons = [
@@ -134,7 +134,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
                 ),
                 if (!isMobile)
                   const Text(
-                    'Gestion de votre espace coworking',
+                    'Manage your coworking space',
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -217,7 +217,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
               leading:
                   const Icon(Icons.logout, color: Colors.redAccent),
               title: const Text(
-                'Déconnexion',
+                'Log out',
                 style: TextStyle(
                     color: Colors.redAccent,
                     fontWeight: FontWeight.w600),
@@ -289,13 +289,13 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16)),
-        title: const Text('Déconnexion',
+        title: const Text('Log out',
             style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text('Êtes-vous sûr de vouloir vous déconnecter ?'),
+        content: const Text('Are you sure you want to log out?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler',
+            child: const Text('Cancel',
                 style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
@@ -305,7 +305,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Déconnecter'),
+            child: const Text('Log out'),
           ),
         ],
       ),

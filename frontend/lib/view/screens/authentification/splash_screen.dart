@@ -229,7 +229,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const SizedBox(height: 8),
 
                   Text(
-                    'Votre espace idéal vous attend',
+                    'Your ideal space awaits',
                     style: GoogleFonts.inter(
                       fontSize: 14,
                       color: AppColor.textSecondaryColor,

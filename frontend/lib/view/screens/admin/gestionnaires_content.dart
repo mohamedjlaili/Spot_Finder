@@ -39,13 +39,13 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Supprimer le gestionnaire',
+        title: const Text('Delete manager',
             style: TextStyle(fontWeight: FontWeight.bold)),
-        content: Text('Voulez-vous vraiment supprimer ${manager.name} ?'),
+        content: Text('Are you sure you want to delete ${manager.name}?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -53,7 +53,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
               backgroundColor: Colors.redAccent,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Supprimer'),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -66,7 +66,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
         setState(() => _managers.removeWhere((m) => m.id == manager.id));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${manager.name} supprimé.'),
+            content: Text('${manager.name} deleted.'),
             backgroundColor: const Color(0xFF43A047),
             behavior: SnackBarBehavior.floating,
           ),
@@ -74,7 +74,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.errorMessage ?? 'Erreur lors de la suppression.'),
+            content: Text(result.errorMessage ?? 'Error during deletion.'),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
           ),
@@ -98,29 +98,29 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Ajouter un gestionnaire',
+          title: const Text('Add a manager',
               style: TextStyle(fontWeight: FontWeight.bold)),
           content: SizedBox(
             width: 400,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildTextField('Nom complet', nameCtrl),
+                _buildTextField('Full name', nameCtrl),
                 const SizedBox(height: 16),
                 _buildTextField('Email', emailCtrl),
                 const SizedBox(height: 16),
-                _buildTextField('Téléphone', phoneCtrl),
+                _buildTextField('Phone', phoneCtrl),
                 const SizedBox(height: 16),
-                _buildTextField('Société', companyCtrl),
+                _buildTextField('Company', companyCtrl),
                 const SizedBox(height: 16),
-                _buildTextField('Mot de passe', passwordCtrl, obscureText: true),
+                _buildTextField('Password', passwordCtrl, obscureText: true),
               ],
             ),
           ),
           actions: [
             TextButton(
               onPressed: isSaving ? null : () => Navigator.pop(ctx),
-              child: const Text('Annuler', style: TextStyle(color: Colors.grey)),
+              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -133,7 +133,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                       if (nameCtrl.text.trim().isEmpty || emailCtrl.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Le nom et l\'email sont obligatoires.'),
+                            content: Text('Name and email are required.'),
                             backgroundColor: Colors.orange,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -143,7 +143,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                       if (passwordCtrl.text.length < 8) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Le mot de passe doit contenir au moins 8 caractères.'),
+                            content: Text('Password must be at least 8 characters.'),
                             backgroundColor: Colors.orange,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -164,7 +164,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                         setState(() => _managers.add(result.data!));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Gestionnaire ajouté avec succès.'),
+                            content: Text('Manager successfully added.'),
                             backgroundColor: Color(0xFF43A047),
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -172,7 +172,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(result.errorMessage ?? 'Erreur.'),
+                            content: Text(result.errorMessage ?? 'Error.'),
                             backgroundColor: Colors.redAccent,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -184,7 +184,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                       width: 18, height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Ajouter'),
+                  : const Text('Add'),
             ),
           ],
         ),
@@ -203,7 +203,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
-              'Liste des gestionnaires',
+              'Managers List',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -217,7 +217,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: const Text('Ajouter'),
+              child: const Text('Add'),
             ),
           ],
         ),
@@ -241,7 +241,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
             ElevatedButton(
               onPressed: _loadManagers,
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF43A047)),
-              child: const Text('Réessayer'),
+              child: const Text('Retry'),
             ),
           ],
         ),
@@ -249,7 +249,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
     }
     if (_managers.isEmpty) {
       return const Center(
-        child: Text('Aucun gestionnaire.', style: TextStyle(color: Color(0xFF555555))),
+        child: Text('No managers.', style: TextStyle(color: Color(0xFF555555))),
       );
     }
     return RefreshIndicator(
@@ -350,7 +350,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                     const Icon(Icons.meeting_room, color: Color(0xFF43A047)),
                     const SizedBox(width: 12),
                     Text(
-                      'Espaces de ${m.name}',
+                      '${m.name}\'s spaces',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -371,13 +371,13 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                     }
                     if (snapshot.hasError || !snapshot.data!.success) {
                       return const Center(
-                          child: Text('Erreur lors du chargement des espaces.',
+                          child: Text('Error loading spaces.',
                               style: TextStyle(color: Colors.red)));
                     }
                     final spaces = snapshot.data!.data!;
                     if (spaces.isEmpty) {
                       return const Center(
-                          child: Text('Aucun espace assigné.',
+                          child: Text('No space assigned.',
                               style: TextStyle(color: Colors.grey)));
                     }
                     return ListView.builder(
@@ -399,7 +399,7 @@ class _GestionnairesContentState extends State<GestionnairesContent> {
                           ),
                           title: Text(s.name,
                               style: const TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Text('${s.type} • ${s.capacity} places'),
+                          subtitle: Text('${s.type} • ${s.capacity} seats'),
                           trailing: const Icon(Icons.chevron_right, color: Colors.grey),
                         );
                       },

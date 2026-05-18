@@ -181,7 +181,7 @@ class SpotFinderLogo extends StatelessWidget {
               .fadeIn(delay: 200.ms, duration: 600.ms)
               .slideY(begin: 0.3, end: 0),
           Text(
-            'Trouvez votre espace idéal',
+            'Find your ideal space',
             style: GoogleFonts.inter(
               fontSize: 13,
               color: AppColor.textSecondaryColor,
@@ -458,7 +458,7 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  'Continuer avec Google',
+                  'Continue with Google',
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontWeight: FontWeight.w500,

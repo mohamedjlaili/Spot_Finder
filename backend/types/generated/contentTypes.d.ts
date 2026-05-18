@@ -480,12 +480,14 @@ export interface ApiBatimentBatiment extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     description: Schema.Attribute.Text;
     images: Schema.Attribute.Media<'images', true>;
+    latitude: Schema.Attribute.Decimal;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'api::batiment.batiment'
     > &
       Schema.Attribute.Private;
+    longitude: Schema.Attribute.Decimal;
     manager: Schema.Attribute.Relation<
       'manyToOne',
       'plugin::users-permissions.user'

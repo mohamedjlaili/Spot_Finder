@@ -59,7 +59,7 @@ class SectionHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: AppColor.glassBorder),
             ),
-            child: Text('Voir tout', style: FormStyles.seeAllStyle()),
+            child: Text('See all', style: FormStyles.seeAllStyle()),
           ),
         ),
       ],

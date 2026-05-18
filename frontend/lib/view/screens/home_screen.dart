@@ -20,7 +20,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   int _selectedCategory = 0;
-  final List<String> _categories = ['Tous', 'Étude calme', 'Coworking', 'Salles de réunion'];
+  final List<String> _categories = ['All', 'Quiet Study', 'Coworking', 'Meeting Rooms'];
 
   List<HomeSpace> _spaces = [];
   bool _isLoading = true;
@@ -35,9 +35,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   String get _greeting {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Bonjour';
-    if (hour < 18) return 'Bon après-midi';
-    return 'Bonsoir';
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
   }
 
   @override
@@ -119,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         'price': s.priceLabel,
         'distance': '—',
         'seats': s.seatsLabel,
-        'occupancy': s.isAvailable ? 'Disponible' : 'Occupé',
+        'occupancy': s.isAvailable ? 'Available' : 'Occupied',
         'tags': s.tags.isEmpty ? <String>['WiFi'] : s.tags,
         'topRated': false,
         'aiRecommended': false,
@@ -163,14 +163,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     .animate()
                     .fadeIn(delay: 350.ms, duration: 500.ms),
                 const SizedBox(height: 28),
-                SectionHeader(title: 'Vos Réservations')
+                SectionHeader(title: 'Your Reservations')
                     .animate()
                     .fadeIn(delay: 450.ms, duration: 500.ms),
                 const SizedBox(height: 14),
                 if (_isLoadingReservations)
                   const Center(child: CircularProgressIndicator(color: AppColor.buttonPrimaryColor))
                 else if (_myReservations.isEmpty)
-                  Text('Aucune réservation.', style: GoogleFonts.inter(color: Colors.white70))
+                  Text('No reservations.', style: GoogleFonts.inter(color: Colors.white70))
                 else
                   ..._myReservations.asMap().entries.map(
                         (entry) => Padding(
@@ -319,7 +319,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   child: TextField(
                     style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'Rechercher un espace…',
+                      hintText: 'Search for a space…',
                       hintStyle: GoogleFonts.inter(
                         color: AppColor.iconColor,
                         fontSize: 14,
@@ -372,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       },
       {
         'icon': Icons.location_on_rounded,
-        'label': 'Espaces\nProches',
+        'label': 'Nearby\nSpaces',
         'gradient': const LinearGradient(
           colors: [AppColor.accentTeal, AppColor.buttonPrimaryColor],
           begin: Alignment.topLeft,
@@ -382,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       },
       {
         'icon': Icons.auto_awesome_rounded,
-        'label': 'Sélection\nSmart',
+        'label': 'Smart\nSelection',
         'gradient': const LinearGradient(
           colors: [AppColor.accentFuchsia, AppColor.buttonSecondaryColor],
           begin: Alignment.topLeft,
@@ -391,7 +391,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         'onTap': () {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('La Sélection Smart arrive bientôt!', style: GoogleFonts.poppins()),
+              content: Text('Smart Selection is coming soon!', style: GoogleFonts.poppins()),
               backgroundColor: AppColor.buttonPrimaryColor,
             ),
           );
@@ -402,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: 'Actions rapides'),
+        SectionHeader(title: 'Quick Actions'),
         const SizedBox(height: 14),
         Row(
           children: actions.asMap().entries.map((entry) {
@@ -438,7 +438,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: 'Espaces Proches'),
+        SectionHeader(title: 'Nearby Spaces'),
         const SizedBox(height: 14),
 
         // Category chips
@@ -582,7 +582,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 12),
           Text(
-            _error ?? 'Connexion impossible',
+            _error ?? 'Connection failed',
             style: GoogleFonts.inter(color: AppColor.textSecondaryColor, fontSize: 13),
             textAlign: TextAlign.center,
           ),
@@ -602,7 +602,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ],
               ),
               child: Text(
-                'Réessayer',
+                'Retry',
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontSize: 13,
@@ -651,7 +651,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 14),
           Text(
-            'Aucun espace disponible',
+            'No space available',
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 15,
@@ -660,7 +660,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 6),
           Text(
-            'Les espaces ajoutés apparaîtront ici',
+            'Added spaces will appear here',
             style: GoogleFonts.inter(color: AppColor.textSecondaryColor, fontSize: 12),
           ),
         ],

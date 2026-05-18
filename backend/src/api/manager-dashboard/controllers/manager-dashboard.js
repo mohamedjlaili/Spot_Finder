@@ -124,6 +124,8 @@ module.exports = {
         nom: b.nom || '',
         adresse: b.adresse || '',
         description: b.description || '',
+        latitude: b.latitude ?? null,
+        longitude: b.longitude ?? null,
         images: (b.images || []).map(img => ({
           id: img.id,
           url: img.url || '',
@@ -149,7 +151,7 @@ module.exports = {
   async createBatiment(ctx) {
     try {
       const managerId = ctx.state.user.id;
-      const { nom, adresse, description } = ctx.request.body;
+      const { nom, adresse, description, latitude, longitude } = ctx.request.body;
 
       if (!nom || !adresse) {
         ctx.status = 400;
@@ -157,15 +159,19 @@ module.exports = {
         return;
       }
 
+      const createData = {
+        nom,
+        adresse,
+        description: description || '',
+        manager: managerId,
+        ...(latitude  != null && latitude  !== '' && { latitude:  parseFloat(latitude)  }),
+        ...(longitude != null && longitude !== '' && { longitude: parseFloat(longitude) }),
+      };
+
       const newBatiment = await strapi.db
         .query('api::batiment.batiment')
         .create({
-          data: {
-            nom,
-            adresse,
-            description: description || '',
-            manager: managerId,
-          },
+          data: createData,
           populate: { images: true },
         });
 
@@ -174,6 +180,8 @@ module.exports = {
         nom: newBatiment.nom || '',
         adresse: newBatiment.adresse || '',
         description: newBatiment.description || '',
+        latitude: newBatiment.latitude ?? null,
+        longitude: newBatiment.longitude ?? null,
         images: [],
         salles: [],
       };
@@ -207,16 +215,18 @@ module.exports = {
     }
 
     try {
-      const { nom, adresse, description } = ctx.request.body;
+      const { nom, adresse, description, latitude, longitude } = ctx.request.body;
 
       const updated = await strapi.db
         .query('api::batiment.batiment')
         .update({
           where: { id: parseInt(id) },
           data: {
-            ...(nom        !== undefined && { nom }),
-            ...(adresse    !== undefined && { adresse }),
+            ...(nom         !== undefined && { nom }),
+            ...(adresse     !== undefined && { adresse }),
             ...(description !== undefined && { description }),
+            ...(latitude    !== undefined && { latitude:  latitude  === '' ? null : parseFloat(latitude) }),
+            ...(longitude   !== undefined && { longitude: longitude === '' ? null : parseFloat(longitude) }),
           },
           populate: { images: true },
         });
@@ -226,6 +236,8 @@ module.exports = {
         nom: updated.nom || '',
         adresse: updated.adresse || '',
         description: updated.description || '',
+        latitude: updated.latitude ?? null,
+        longitude: updated.longitude ?? null,
         images: (updated.images || []).map(img => ({
           id: img.id,
           url: img.url || '',

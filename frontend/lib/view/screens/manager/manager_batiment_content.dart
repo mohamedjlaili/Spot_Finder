@@ -83,8 +83,8 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(result.success
-            ? 'Bâtiment mis à jour avec succès ✓'
-            : result.errorMessage ?? 'Une erreur est survenue.'),
+            ? 'Building updated successfully ✓'
+            : result.errorMessage ?? 'An error occurred.'),
         backgroundColor: result.success ? _accent : Colors.redAccent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -144,7 +144,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Image uploadée avec succès ✓'),
+          content: const Text('Image uploaded successfully ✓'),
           backgroundColor: _accent,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -154,7 +154,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result.errorMessage ?? 'Échec de l\'upload.'),
+          content: Text(result.errorMessage ?? 'Upload failed.'),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
         ),
@@ -184,7 +184,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
             ElevatedButton.icon(
               onPressed: _loadBatiment,
               icon: const Icon(Icons.refresh),
-              label: const Text('Réessayer'),
+              label: const Text('Retry'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent,
                 shape: RoundedRectangleBorder(
@@ -205,13 +205,13 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                 size: 64, color: Colors.grey),
             const SizedBox(height: 16),
             const Text(
-              'Aucun bâtiment assigné à votre compte.',
+              'No building assigned to your account.',
               style: TextStyle(color: _textGray, fontSize: 16),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             const Text(
-              'Vous n\'avez pas encore de bâtiment.',
+              'You don\'t have a building yet.',
               style: TextStyle(color: Colors.grey, fontSize: 13),
               textAlign: TextAlign.center,
             ),
@@ -219,7 +219,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
             ElevatedButton.icon(
               onPressed: _showCreateBatimentDialog,
               icon: const Icon(Icons.add),
-              label: const Text('Ajouter un bâtiment'),
+              label: const Text('Add a building'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent,
                 foregroundColor: Colors.white,
@@ -267,125 +267,301 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
 
 
   void _showCreateBatimentDialog() {
-    final nomCtrl = TextEditingController();
+    final nomCtrl     = TextEditingController();
     final adresseCtrl = TextEditingController();
-    final descCtrl = TextEditingController();
+    final descCtrl    = TextEditingController();
+    final latCtrl     = TextEditingController();
+    final lngCtrl     = TextEditingController();
     bool isSaving = false;
     String? selectedLabel;
     const labelOptions = ['Quiet Study', 'Meeting Room', 'Coworking'];
+    List<({String name, List<int> bytes, String previewUrl})> photos = [];
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Ajouter un bâtiment',
-              style: TextStyle(fontWeight: FontWeight.bold)),
+          title: Row(children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                  color: _accentBg, borderRadius: BorderRadius.circular(8)),
+              child: const Icon(Icons.apartment_outlined, color: _accent, size: 20),
+            ),
+            const SizedBox(width: 10),
+            const Text('Add a building',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 16, color: _textDark)),
+          ]),
           content: SizedBox(
-            width: 400,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nomCtrl,
-                  style: const TextStyle(color: Colors.black),
-                  decoration: _inputDeco(hint: 'Nom (ex: Bâtiment Alpha)', icon: Icons.business_outlined),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: adresseCtrl,
-                  style: const TextStyle(color: Colors.black),
-                  decoration: _inputDeco(hint: 'Adresse', icon: Icons.location_on_outlined),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: descCtrl,
-                  maxLines: 3,
-                  style: const TextStyle(color: Colors.black),
-                  decoration: _inputDeco(hint: 'Description', icon: Icons.description_outlined),
-                ),
-                const SizedBox(height: 16),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Type de lieu',
+            width: 460,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── Basic info ────────────────────────────────────
+                  TextField(
+                    controller: nomCtrl,
+                    style: const TextStyle(color: Colors.black),
+                    decoration: _inputDeco(
+                        hint: 'Name (e.g. Building Alpha)',
+                        icon: Icons.business_outlined),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: adresseCtrl,
+                    style: const TextStyle(color: Colors.black),
+                    decoration: _inputDeco(
+                        hint: 'Address', icon: Icons.location_on_outlined),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: descCtrl,
+                    maxLines: 3,
+                    style: const TextStyle(color: Colors.black),
+                    decoration: _inputDeco(
+                        hint: 'Description', icon: Icons.description_outlined),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // ── Map coordinates ───────────────────────────────
+                  const Text('Map coordinates',
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: _textGray)),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 44,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: labelOptions.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (_, i) {
-                      final opt = labelOptions[i];
-                      final isSelected = selectedLabel == opt;
-                      return GestureDetector(
-                        onTap: () => setDialogState(() => selectedLabel = opt),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isSelected ? _accent : const Color(0xFFF9FAFB),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: isSelected ? _accent : Colors.grey.shade300,
-                              width: isSelected ? 1.5 : 1,
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Enter the exact GPS coordinates so the building appears on the map.',
+                    style: TextStyle(fontSize: 11, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(
+                      child: TextField(
+                        controller: latCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true, signed: true),
+                        style: const TextStyle(color: Colors.black),
+                        decoration: _inputDeco(
+                            hint: 'Latitude (e.g. 36.8189)',
+                            icon: Icons.my_location_outlined),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: lngCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true, signed: true),
+                        style: const TextStyle(color: Colors.black),
+                        decoration: _inputDeco(
+                            hint: 'Longitude (e.g. 10.1658)',
+                            icon: Icons.explore_outlined),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 16),
+
+                  // ── Space type ────────────────────────────────────
+                  const Text('Space type',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _textGray)),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 44,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: labelOptions.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) {
+                        final opt = labelOptions[i];
+                        final isSelected = selectedLabel == opt;
+                        return GestureDetector(
+                          onTap: () => setDialogState(() => selectedLabel = opt),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? _accent
+                                  : const Color(0xFFF9FAFB),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: isSelected
+                                    ? _accent
+                                    : Colors.grey.shade300,
+                                width: isSelected ? 1.5 : 1,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  opt == 'Quiet Study'
+                                      ? Icons.menu_book_outlined
+                                      : opt == 'Meeting Room'
+                                          ? Icons.meeting_room_outlined
+                                          : Icons.workspaces_outline,
+                                  size: 15,
+                                  color:
+                                      isSelected ? Colors.white : _textGray,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  opt,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : _textGray,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                opt == 'Quiet Study'
-                                    ? Icons.menu_book_outlined
-                                    : opt == 'Meeting Room'
-                                        ? Icons.meeting_room_outlined
-                                        : Icons.workspaces_outline,
-                                size: 15,
-                                color: isSelected ? Colors.white : _textGray,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                opt,
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // ── Building photos ───────────────────────────────
+                  const Text('Building photos',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _textGray)),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () async {
+                      final picker = ImagePicker();
+                      final picked = await picker.pickMultiImage(
+                        imageQuality: 85,
+                        maxWidth: 1920,
+                        maxHeight: 1080,
+                      );
+                      if (picked.isEmpty) return;
+                      final newPhotos = await Future.wait(
+                        picked.map((xf) async {
+                          final bytes = await xf.readAsBytes();
+                          return (
+                            name: xf.name,
+                            bytes: bytes.toList(),
+                            previewUrl: Uri.dataFromBytes(
+                              bytes,
+                              mimeType: 'image/jpeg',
+                            ).toString(),
+                          );
+                        }),
+                      );
+                      setDialogState(
+                          () => photos = [...photos, ...newPhotos]);
+                    },
+                    child: Container(
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: _accentBg,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                            color: _accent.withValues(alpha: 0.4), width: 1.5),
+                      ),
+                      child: const Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add_photo_alternate_outlined,
+                                color: _accent, size: 28),
+                            SizedBox(height: 4),
+                            Text('Click to add photos',
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: isSelected ? Colors.white : _textGray,
+                                    color: _accent,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (photos.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 72,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: photos.length,
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(width: 8),
+                        itemBuilder: (_, i) => Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.network(
+                                photos[i].previewUrl,
+                                width: 72,
+                                height: 72,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            Positioned(
+                              top: 2,
+                              right: 2,
+                              child: GestureDetector(
+                                onTap: () => setDialogState(() {
+                                  final list = [...photos];
+                                  list.removeAt(i);
+                                  photos = list;
+                                }),
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black54,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.close,
+                                      color: Colors.white, size: 14),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      );
-                    },
-                  ),
-                ),
-              ],
+                      ),
+                    ),
+                    Text('${photos.length} photo(s) selected',
+                        style: const TextStyle(
+                            color: _textGray, fontSize: 11)),
+                  ],
+                ],
+              ),
             ),
           ),
           actions: [
             TextButton(
               onPressed: isSaving ? null : () => Navigator.pop(ctx),
-              child: const Text('Annuler', style: TextStyle(color: Colors.grey)),
+              child:
+                  const Text('Cancel', style: TextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
               ),
               onPressed: isSaving
                   ? null
                   : () async {
-                      if (nomCtrl.text.trim().isEmpty || adresseCtrl.text.trim().isEmpty) {
+                      if (nomCtrl.text.trim().isEmpty ||
+                          adresseCtrl.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Le nom et l\'adresse sont obligatoires.'),
+                            content: Text('Name and address are required.'),
                             backgroundColor: Colors.orange,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -395,33 +571,66 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                       if (selectedLabel == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Veuillez sélectionner un label pour le lieu.'),
+                            content:
+                                Text('Please select a label for the space.'),
                             backgroundColor: Colors.orange,
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                         return;
                       }
+
+                      // Parse coordinates
+                      final lat = double.tryParse(latCtrl.text.trim());
+                      final lng = double.tryParse(lngCtrl.text.trim());
+                      if (latCtrl.text.trim().isNotEmpty && lat == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'Invalid latitude. Use decimal format (e.g. 36.8189).'),
+                            backgroundColor: Colors.orange,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                        return;
+                      }
+                      if (lngCtrl.text.trim().isNotEmpty && lng == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'Invalid longitude. Use decimal format (e.g. 10.1658).'),
+                            backgroundColor: Colors.orange,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                        return;
+                      }
+
                       setDialogState(() => isSaving = true);
                       final result = await ManagerService.createBatiment(
                         nom: nomCtrl.text.trim(),
                         adresse: adresseCtrl.text.trim(),
                         description: descCtrl.text.trim(),
                         label: selectedLabel!,
+                        latitude: lat,
+                        longitude: lng,
+                        photos: photos
+                            .map((p) => (name: p.name, bytes: p.bytes))
+                            .toList(),
                       );
                       if (!mounted) return;
                       Navigator.pop(ctx);
-                      
+
                       if (result.success) {
                         setState(() {
                           _batiment = result.data!;
-                          _nomCtrl.text = _batiment!.nom;
+                          _nomCtrl.text     = _batiment!.nom;
                           _adresseCtrl.text = _batiment!.adresse;
-                          _descCtrl.text = _batiment!.description;
+                          _descCtrl.text    = _batiment!.description;
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Bâtiment ajouté avec succès ✓'),
+                            content: Text('Building added successfully ✓'),
                             backgroundColor: _accent,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -429,7 +638,8 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(result.errorMessage ?? 'Erreur lors de l\'ajout.'),
+                            content: Text(
+                                result.errorMessage ?? 'Error during addition.'),
                             backgroundColor: Colors.redAccent,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -438,10 +648,12 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                     },
               child: isSaving
                   ? const SizedBox(
-                      width: 18, height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Ajouter'),
+                  : const Text('Add'),
             ),
           ],
         ),
@@ -475,7 +687,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
               ),
               const SizedBox(width: 12),
               const Text(
-                'Informations du bâtiment',
+                'Building information',
                 style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -485,30 +697,30 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
             const SizedBox(height: 28),
 
             // Nom
-            _label('Nom du bâtiment'),
+            _label('Building name'),
             const SizedBox(height: 6),
             TextFormField(
               controller: _nomCtrl,
               style: const TextStyle(color: Colors.black),
               decoration: _inputDeco(
-                  hint: 'Ex: Bâtiment Alpha',
+                  hint: 'E.g.: Building Alpha',
                   icon: Icons.business_outlined),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Le nom est requis.' : null,
+                  (v == null || v.trim().isEmpty) ? 'Name is required.' : null,
             ),
             const SizedBox(height: 20),
 
             // Adresse
-            _label('Adresse'),
+            _label('Address'),
             const SizedBox(height: 6),
             TextFormField(
               controller: _adresseCtrl,
               style: const TextStyle(color: Colors.black),
               decoration: _inputDeco(
-                  hint: 'Ex: 12 Rue de la Paix, Paris',
+                  hint: 'E.g.: 12 Peace Street, Paris',
                   icon: Icons.location_on_outlined),
               validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'L\'adresse est requise.'
+                  ? 'Address is required.'
                   : null,
             ),
             const SizedBox(height: 20),
@@ -521,7 +733,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
               maxLines: 4,
               style: const TextStyle(color: Colors.black),
               decoration: _inputDeco(
-                hint: 'Décrivez votre bâtiment (équipements, accès, etc.)',
+                hint: 'Describe your building (amenities, access, etc.)',
                 icon: Icons.description_outlined,
               ).copyWith(alignLabelWithHint: true),
             ),
@@ -541,7 +753,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                             strokeWidth: 2, color: Colors.white),
                       )
                     : const Icon(Icons.save_outlined),
-                label: Text(_isSaving ? 'Enregistrement...' : 'Enregistrer'),
+                label: Text(_isSaving ? 'Saving...' : 'Save'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _accent,
                   foregroundColor: Colors.white,
@@ -574,7 +786,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Photos du bâtiment',
+                'Building photos',
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -592,7 +804,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                     : const Icon(Icons.add_photo_alternate_outlined,
                         color: _accent, size: 18),
                 label: Text(
-                  _isUploading ? 'Upload...' : 'Ajouter',
+                  _isUploading ? 'Upload...' : 'Add',
                   style: const TextStyle(color: _accent, fontSize: 13),
                 ),
               ),
@@ -618,7 +830,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                     Icon(Icons.add_photo_alternate_outlined,
                         size: 36, color: Colors.grey.shade400),
                     const SizedBox(height: 8),
-                    Text('Appuyez pour ajouter une photo',
+                    Text('Tap to add a photo',
                         style: TextStyle(
                             color: Colors.grey.shade500, fontSize: 13)),
                   ],
@@ -676,7 +888,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Salles dans ce bâtiment',
+                'Rooms in this building',
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -688,7 +900,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                     : () => _showAddSalleDialog(_batiment!.id),
                 icon: const Icon(Icons.add, color: _accent, size: 18),
                 label: const Text(
-                  'Ajouter',
+                  'Add',
                   style: TextStyle(color: _accent, fontSize: 13),
                 ),
               ),
@@ -697,7 +909,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
           const SizedBox(height: 16),
 
           if (_batiment!.salles.isEmpty)
-            const Text('Aucune salle assignée.',
+            const Text('No room assigned.',
                 style: TextStyle(color: _textGray))
           else
             ..._batiment!.salles.map((s) {
@@ -732,7 +944,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                                 color: _textDark,
                                 fontSize: 13),
                             overflow: TextOverflow.ellipsis),
-                        Text('Capacité : ${s.capacite} places',
+                        Text('Capacity: ${s.capacite} seats',
                             style: const TextStyle(
                                 color: _textGray, fontSize: 11)),
                       ],
@@ -748,7 +960,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      isAvail ? 'Disponible' : 'Occupée',
+                      isAvail ? 'Available' : 'Occupied',
                       style: TextStyle(
                         color: isAvail
                             ? _accent
@@ -801,7 +1013,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                   color: _accent, size: 20),
             ),
             const SizedBox(width: 10),
-            const Text('Ajouter une salle',
+            const Text('Add a room',
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -818,7 +1030,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                     controller: nomCtrl,
                     style: const TextStyle(color: Colors.black),
                     decoration: _inputDeco(
-                        hint: 'Nom (ex: Salle A)', icon: Icons.title),
+                        hint: 'Name (e.g. Room A)', icon: Icons.title),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -826,7 +1038,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                     keyboardType: TextInputType.number,
                     style: const TextStyle(color: Colors.black),
                     decoration: _inputDeco(
-                        hint: 'Capacité (places)',
+                        hint: 'Capacity (seats)',
                         icon: Icons.event_seat_outlined),
                   ),
                   const SizedBox(height: 12),
@@ -834,7 +1046,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                     controller: equipeCtrl,
                     style: const TextStyle(color: Colors.black),
                     decoration: _inputDeco(
-                        hint: 'Équipements (ex: WiFi, AC)',
+                        hint: 'Amenities (e.g. WiFi, AC)',
                         icon: Icons.devices_outlined),
                   ),
                   const SizedBox(height: 12),
@@ -844,13 +1056,13 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                         decimal: true),
                     style: const TextStyle(color: Colors.black),
                     decoration: _inputDeco(
-                        hint: 'Prix / heure (DT)',
+                        hint: 'Price / hour (DT)',
                         icon: Icons.attach_money),
                   ),
                   const SizedBox(height: 16),
 
                   // ── Label picker ─────────────────────────────────
-                  const Text('Type de lieu',
+                  const Text('Space type',
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -910,7 +1122,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                   const SizedBox(height: 16),
 
                   // ── Photo picker ────────────────────────────────
-                  const Text('Photos de la salle',
+                  const Text('Room photos',
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -946,7 +1158,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                         color: _accentBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: _accent.withOpacity(0.4), width: 1.5),
+                            color: _accent.withValues(alpha: 0.4), width: 1.5),
                       ),
                       child: const Center(
                         child: Column(
@@ -955,7 +1167,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                             Icon(Icons.add_photo_alternate_outlined,
                                 color: _accent, size: 28),
                             SizedBox(height: 4),
-                            Text('Cliquer pour ajouter des photos',
+                            Text('Click to add photos',
                                 style: TextStyle(
                                     color: _accent,
                                     fontSize: 12,
@@ -1008,7 +1220,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                         ),
                       ),
                     ),
-                    Text('${photos.length} photo(s) sélectionnée(s)',
+                    Text('${photos.length} photo(s) selected',
                         style: const TextStyle(
                             color: _textGray, fontSize: 11)),
                   ],
@@ -1019,7 +1231,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
           actions: [
             TextButton(
               onPressed: isSaving ? null : () => Navigator.pop(ctx),
-              child: const Text('Annuler',
+              child: const Text('Cancel',
                   style: TextStyle(color: Colors.grey)),
             ),
             ElevatedButton(
@@ -1037,7 +1249,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                                'Le nom et la capacité sont obligatoires.'),
+                                'Name and capacity are required.'),
                             backgroundColor: Colors.orange,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -1082,7 +1294,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                                'Salle "${result.data!.nom}" ajoutée ✓'),
+                                'Room "${result.data!.nom}" added ✓'),
                             backgroundColor: _accent,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -1091,7 +1303,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(result.errorMessage ??
-                                'Erreur lors de l\'ajout.'),
+                                'Error during addition.'),
                             backgroundColor: Colors.redAccent,
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -1104,7 +1316,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
                       height: 18,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white))
-                  : const Text('Ajouter'),
+                  : const Text('Add'),
             ),
           ],
         ),
@@ -1118,15 +1330,15 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('Supprimer la salle',
+        title: const Text('Delete room',
             style:
                 TextStyle(fontWeight: FontWeight.bold, color: _textDark)),
         content:
-            Text('Voulez-vous vraiment supprimer "${salle.nom}" ?'),
+            Text('Are you sure you want to delete "${salle.nom}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler',
+            child: const Text('Cancel',
                 style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
@@ -1136,7 +1348,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Supprimer'),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -1160,7 +1372,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('"${salle.nom}" supprimée.'),
+          content: Text('"${salle.nom}" deleted.'),
           backgroundColor: _accent,
           behavior: SnackBarBehavior.floating,
         ),
@@ -1169,7 +1381,7 @@ class _ManagerBatimentContentState extends State<ManagerBatimentContent> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              result.errorMessage ?? 'Erreur lors de la suppression.'),
+              result.errorMessage ?? 'Error during deletion.'),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
         ),

@@ -22,25 +22,25 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final List<Map<String, dynamic>> _onboardingData = [
     {
       'image': 'assets/images/onboarding_1.png',
-      'title': 'Bienvenue sur\nSpotFinder',
-      'description': 'Trouvez le meilleur\nespace d\'étude près de vous',
+      'title': 'Welcome to\nSpotFinder',
+      'description': 'Find the best\nstudy space near you',
       'highlight': 'SpotFinder',
       'emoji': '🎯',
       'gradient': [AppColor.buttonPrimaryColor, AppColor.buttonSecondaryColor],
     },
     {
       'image': 'assets/images/onboarding_2.png',
-      'title': 'Découvrez &\nRéservez',
-      'description': 'Trouvez et réservez facilement\nun endroit calme pour travailler',
-      'highlight': 'réservez',
+      'title': 'Discover &\nBook',
+      'description': 'Easily find and book\na quiet place to work',
+      'highlight': 'book',
       'emoji': '📍',
       'gradient': [AppColor.buttonSecondaryColor, AppColor.accentFuchsia],
     },
     {
       'image': 'assets/images/onboarding_3.png',
-      'title': 'Connectez-vous &\nCollaborez',
-      'description': 'Rejoignez une communauté\nd\'étudiants et professionnels',
-      'highlight': 'communauté',
+      'title': 'Connect &\nCollaborate',
+      'description': 'Join a community\nof students and professionals',
+      'highlight': 'community',
       'emoji': '🤝',
       'gradient': [AppColor.accentFuchsia, AppColor.accentTeal],
     },
@@ -165,7 +165,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                             border: Border.all(color: AppColor.whiteBorder),
                           ),
                           child: Text(
-                            'Passer',
+                            'Skip',
                             style: GoogleFonts.poppins(
                               color: AppColor.textSecondaryColor,
                               fontSize: 14,
@@ -230,8 +230,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                         ),
                         child: Text(
                           _currentPage == _onboardingData.length - 1
-                              ? 'Commencer'
-                              : 'Suivant →',
+                              ? 'Get Started'
+                              : 'Next →',
                           style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontSize: 14,

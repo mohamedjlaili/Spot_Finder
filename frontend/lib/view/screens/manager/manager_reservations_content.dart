@@ -23,10 +23,10 @@ class _ManagerReservationsContentState
   static const Color _textGray = Color(0xFF555555);
 
   final List<_FilterChipDef> _filters = const [
-    _FilterChipDef(label: 'Toutes',    rawStatus: null,         color: Color(0xFF607D8B)),
-    _FilterChipDef(label: 'Confirmée', rawStatus: 'valide',     color: Color(0xFF4CAF50)),
-    _FilterChipDef(label: 'En attente',rawStatus: 'en_attente', color: Color(0xFFFF9800)),
-    _FilterChipDef(label: 'Annulée',   rawStatus: 'refuse',     color: Color(0xFFF44336)),
+    _FilterChipDef(label: 'All',       rawStatus: null,         color: Color(0xFF607D8B)),
+    _FilterChipDef(label: 'Confirmed', rawStatus: 'valide',     color: Color(0xFF4CAF50)),
+    _FilterChipDef(label: 'Pending',   rawStatus: 'en_attente', color: Color(0xFFFF9800)),
+    _FilterChipDef(label: 'Cancelled', rawStatus: 'refuse',     color: Color(0xFFF44336)),
   ];
 
   @override
@@ -95,7 +95,7 @@ class _ManagerReservationsContentState
             ElevatedButton.icon(
               onPressed: _loadReservations,
               icon: const Icon(Icons.refresh),
-              label: const Text('Réessayer'),
+              label: const Text('Retry'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent,
                 shape: RoundedRectangleBorder(
@@ -120,7 +120,7 @@ class _ManagerReservationsContentState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${_allReservations.length} réservation${_allReservations.length != 1 ? "s" : ""}',
+                  '${_allReservations.length} reservation${_allReservations.length != 1 ? "s" : ""}',
                   style: const TextStyle(
                       fontSize: 13, color: _textGray),
                 ),
@@ -129,7 +129,7 @@ class _ManagerReservationsContentState
             IconButton(
               onPressed: _loadReservations,
               icon: const Icon(Icons.refresh, color: _accent),
-              tooltip: 'Actualiser',
+              tooltip: 'Refresh',
             ),
           ],
         ),
@@ -186,8 +186,8 @@ class _ManagerReservationsContentState
                       const SizedBox(height: 12),
                       Text(
                         _activeFilter == null
-                            ? 'Aucune réservation pour vos espaces.'
-                            : 'Aucune réservation avec ce statut.',
+                            ? 'No reservations for your spaces.'
+                            : 'No reservations with this status.',
                         style: const TextStyle(
                             color: _textGray, fontSize: 15),
                       ),
@@ -305,15 +305,15 @@ class _ManagerReservationsContentState
                   runSpacing: 10,
                   children: [
                     _detailItem(
-                        Icons.meeting_room_outlined, 'Salle', r.space),
+                        Icons.meeting_room_outlined, 'Room', r.space),
                     if (r.batiment.isNotEmpty)
-                      _detailItem(Icons.apartment_outlined, 'Bâtiment',
+                      _detailItem(Icons.apartment_outlined, 'Building',
                           r.batiment),
                     _detailItem(
                         Icons.calendar_today_outlined, 'Date', r.date),
                     if (r.time.isNotEmpty && r.time != ' – ')
                       _detailItem(
-                          Icons.access_time_outlined, 'Horaire', r.time),
+                          Icons.access_time_outlined, 'Time', r.time),
                   ],
                 ),
 
@@ -444,14 +444,14 @@ class _ManagerReservationsContentState
             const SizedBox(height: 20),
             const Divider(),
             const SizedBox(height: 16),
-            _modalRow(Icons.meeting_room_outlined, 'Salle', r.space),
+            _modalRow(Icons.meeting_room_outlined, 'Room', r.space),
             if (r.batiment.isNotEmpty)
-              _modalRow(Icons.apartment_outlined, 'Bâtiment', r.batiment),
+              _modalRow(Icons.apartment_outlined, 'Building', r.batiment),
             _modalRow(Icons.calendar_today_outlined, 'Date', r.date),
             if (r.time.isNotEmpty && r.time != ' – ')
-              _modalRow(Icons.access_time_outlined, 'Horaire', r.time),
+              _modalRow(Icons.access_time_outlined, 'Time', r.time),
             if (r.commentaire.isNotEmpty)
-              _modalRow(Icons.comment_outlined, 'Commentaire', r.commentaire),
+              _modalRow(Icons.comment_outlined, 'Comment', r.commentaire),
             const SizedBox(height: 20),
           ],
         ),

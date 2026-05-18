@@ -39,6 +39,8 @@ module.exports = {
           type: s.equipements || "Salle d'étude",
           location: s.batiment?.adresse || s.batiment?.nom || 'Non spécifié',
           batimentName: s.batiment?.nom || '',
+          latitude:  s.batiment?.latitude  ?? null,
+          longitude: s.batiment?.longitude ?? null,
           capacity: s.capacite || 0,
           seatsLeft: s.capacite || 0,
           status: s.etat || 'disponible',

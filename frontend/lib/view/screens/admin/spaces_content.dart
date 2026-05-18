@@ -68,14 +68,14 @@ class _SpacesContentState extends State<SpacesContent> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text("Supprimer l'espace",
+        title: const Text("Delete space",
             style: TextStyle(fontWeight: FontWeight.bold)),
-        content: Text('Voulez-vous vraiment supprimer "${space.name}" ?'),
+        content: Text('Are you sure you want to delete "${space.name}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child:
-                const Text('Annuler', style: TextStyle(color: Colors.grey)),
+                const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -84,7 +84,7 @@ class _SpacesContentState extends State<SpacesContent> {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Supprimer'),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -95,9 +95,9 @@ class _SpacesContentState extends State<SpacesContent> {
       if (!mounted) return;
       if (result.success) {
         setState(() => _spaces.removeWhere((s) => s.id == space.id));
-        _snack('"${space.name}" supprimé.', isError: false);
+        _snack('"${space.name}" deleted.', isError: false);
       } else {
-        _snack(result.errorMessage ?? 'Erreur lors de la suppression.',
+        _snack(result.errorMessage ?? 'Error during deletion.',
             isError: true);
       }
     }
@@ -112,7 +112,7 @@ class _SpacesContentState extends State<SpacesContent> {
       builder: (ctx) => _AddSpaceDialog(
         onSaved: (newSpace) {
           setState(() => _spaces.add(newSpace));
-          _snack('Espace "${newSpace.name}" ajouté avec succès.',
+          _snack('Space "${newSpace.name}" successfully added.',
               isError: false);
         },
       ),
@@ -143,7 +143,7 @@ class _SpacesContentState extends State<SpacesContent> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
-              'Liste des espaces',
+              'Spaces List',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -162,7 +162,7 @@ class _SpacesContentState extends State<SpacesContent> {
                 elevation: 0,
               ),
               child: const Text(
-                'Ajouter',
+                'Add',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
             ),
@@ -189,7 +189,7 @@ class _SpacesContentState extends State<SpacesContent> {
             ElevatedButton(
               onPressed: _loadSpaces,
               style: ElevatedButton.styleFrom(backgroundColor: _green),
-              child: const Text('Réessayer'),
+              child: const Text('Retry'),
             ),
           ],
         ),
@@ -197,7 +197,7 @@ class _SpacesContentState extends State<SpacesContent> {
     }
     if (_spaces.isEmpty) {
       return const Center(
-        child: Text('Aucun espace.',
+        child: Text('No space.',
             style: TextStyle(color: Color(0xFF555555))),
       );
     }
@@ -252,7 +252,7 @@ class _SpacesContentState extends State<SpacesContent> {
                           color: Color(0xFF777777), fontSize: 13)),
                   if (s.managerName.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text('Gestionnaire: ${s.managerName}',
+                    Text('Manager: ${s.managerName}',
                         style: const TextStyle(
                             color: Color(0xFF43A047),
                             fontSize: 12,
@@ -268,7 +268,7 @@ class _SpacesContentState extends State<SpacesContent> {
               _buildStatusBadge(s.status),
               const SizedBox(height: 8),
               Text(
-                '${s.capacity} places',
+                '${s.capacity} seats',
                 style: const TextStyle(
                     color: _green,
                     fontWeight: FontWeight.bold,
@@ -299,7 +299,7 @@ class _SpacesContentState extends State<SpacesContent> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        isAvailable ? 'Disponible' : 'Occupé',
+        isAvailable ? 'Available' : 'Occupied',
         style: TextStyle(
           color: isAvailable
               ? const Color(0xFF2E7D32)
@@ -403,7 +403,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
     if (_selectedManager == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Veuillez sélectionner un gestionnaire.'),
+          content: Text('Please select a manager.'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -412,7 +412,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
     if (_selectedLabel == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Veuillez sélectionner un label pour le lieu.'),
+          content: Text('Please select a label for the space.'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -440,7 +440,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.errorMessage ?? 'Erreur lors de la création.'),
+            content: Text(result.errorMessage ?? 'Error during creation.'),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -489,7 +489,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                       ),
                       const SizedBox(width: 14),
                       const Text(
-                        'Nouvel espace',
+                        'New space',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -507,20 +507,20 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                   const SizedBox(height: 24),
 
                   // ── Name ─────────────────────────────────────
-                  _label('Nom du lieu'),
+                  _label('Space name'),
                   const SizedBox(height: 8),
                   _field(
                     controller: _nameCtrl,
-                    hint: 'Ex: Bibliothèque Centrale',
+                    hint: 'E.g.: Central Library',
                     icon: Icons.title,
                     validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Le nom est obligatoire.'
+                        ? 'Name is required.'
                         : null,
                   ),
                   const SizedBox(height: 20),
 
                   // ── Manager ─────────────────────────────────────
-                  _label('Gestionnaire'),
+                  _label('Manager'),
                   const SizedBox(height: 8),
                   _isLoadingManagers
                       ? const Center(child: CircularProgressIndicator(color: _green))
@@ -537,18 +537,18 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                               borderSide: BorderSide(color: Colors.grey.shade300),
                             ),
                           ),
-                          hint: const Text('Sélectionner un gestionnaire', style: TextStyle(color: Colors.grey)),
+                          hint: const Text('Select a manager', style: TextStyle(color: Colors.grey)),
                           items: _managers.map((m) => DropdownMenuItem(
                             value: m,
                             child: Text(m.name),
                           )).toList(),
                           onChanged: (val) => setState(() => _selectedManager = val),
-                          validator: (v) => v == null ? 'Requis' : null,
+                          validator: (v) => v == null ? 'Required' : null,
                         ),
                   const SizedBox(height: 20),
 
                   // ── Label (place type) ────────────────────────
-                  _label('Type de lieu'),
+                  _label('Space type'),
                   const SizedBox(height: 8),
                   SizedBox(
                     height: 48,
@@ -610,7 +610,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _label('Prix par heure (DT)'),
+                            _label('Price per hour (DT)'),
                             const SizedBox(height: 8),
                             _field(
                               controller: _priceCtrl,
@@ -619,10 +619,10 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                               keyboardType: TextInputType.number,
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) {
-                                  return 'Champ requis.';
+                                  return 'Field required.';
                                 }
                                 if (double.tryParse(v.trim()) == null) {
-                                  return 'Nombre invalide.';
+                                  return 'Invalid number.';
                                 }
                                 return null;
                               },
@@ -635,7 +635,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _label('Places disponibles'),
+                            _label('Available seats'),
                             const SizedBox(height: 8),
                             _field(
                               controller: _seatsCtrl,
@@ -644,10 +644,10 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                               keyboardType: TextInputType.number,
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) {
-                                  return 'Champ requis.';
+                                  return 'Field required.';
                                 }
                                 if (int.tryParse(v.trim()) == null) {
-                                  return 'Entier requis.';
+                                  return 'Integer required.';
                                 }
                                 return null;
                               },
@@ -660,7 +660,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                   const SizedBox(height: 24),
 
                   // ── Photo section ─────────────────────────────
-                  _label('Galerie photos'),
+                  _label('Photo gallery'),
                   const SizedBox(height: 10),
 
                   // Upload zone — uses an ElevatedButton so the browser
@@ -685,13 +685,13 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                             color: _green, size: 32),
                         SizedBox(height: 8),
                         Text(
-                          'Cliquez pour ajouter des photos',
+                          'Click to add photos',
                           style: TextStyle(
                               color: _green, fontWeight: FontWeight.w600),
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'JPG, PNG, WEBP — plusieurs fichiers acceptés',
+                          'JPG, PNG, WEBP — multiple files accepted',
                           style: TextStyle(
                               color: Color(0xFF777777), fontSize: 12),
                         ),
@@ -739,7 +739,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${_photos.length} photo(s) sélectionnée(s)',
+                      '${_photos.length} photo(s) selected',
                       style: const TextStyle(
                           color: Color(0xFF777777), fontSize: 12),
                     ),
@@ -753,7 +753,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                       TextButton(
                         onPressed:
                             _isSaving ? null : () => Navigator.pop(context),
-                        child: const Text('Annuler',
+                        child: const Text('Cancel',
                             style: TextStyle(color: Colors.grey)),
                       ),
                       const SizedBox(width: 12),
@@ -777,7 +777,7 @@ class _AddSpaceDialogState extends State<_AddSpaceDialog> {
                                     color: Colors.white),
                               )
                             : const Text(
-                                'Créer l\'espace',
+                                'Create space',
                                 style: TextStyle(
                                     fontWeight: FontWeight.w600),
                               ),

@@ -93,7 +93,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
             ElevatedButton.icon(
               onPressed: _loadData,
               icon: const Icon(Icons.refresh),
-              label: const Text('Réessayer'),
+              label: const Text('Retry'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent,
                 shape: RoundedRectangleBorder(
@@ -120,7 +120,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
               Row(children: [
                 Expanded(
                   child: _kpiCard(
-                    'Réservations aujourd\'hui',
+                    'Reservations today',
                     '${_stats.todayReservations}',
                     Icons.calendar_today_outlined,
                     const Color(0xFF2196F3),
@@ -130,7 +130,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
                 const SizedBox(width: 16),
                 Expanded(
                   child: _kpiCard(
-                    'Salles au total',
+                    'Total rooms',
                     '${_stats.totalRooms}',
                     Icons.meeting_room_outlined,
                     const Color(0xFFFF9800),
@@ -140,7 +140,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
                 const SizedBox(width: 16),
                 Expanded(
                   child: _kpiCard(
-                    'Réservations confirmées',
+                    'Confirmed reservations',
                     '${_stats.confirmed}',
                     Icons.check_circle_outline,
                     _accent,
@@ -149,7 +149,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
                 const SizedBox(width: 16),
                 Expanded(
                   child: _kpiCard(
-                    'En attente',
+                    'Pending',
                     '${_stats.pending}',
                     Icons.hourglass_top_outlined,
                     const Color(0xFFFF5722),
@@ -161,7 +161,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
                 Row(children: [
                   Expanded(
                     child: _kpiCard(
-                      'Aujourd\'hui',
+                      'Today',
                       '${_stats.todayReservations}',
                       Icons.calendar_today_outlined,
                       const Color(0xFF2196F3),
@@ -171,7 +171,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
                   const SizedBox(width: 12),
                   Expanded(
                     child: _kpiCard(
-                      'Salles',
+                      'Rooms',
                       '${_stats.totalRooms}',
                       Icons.meeting_room_outlined,
                       const Color(0xFFFF9800),
@@ -183,7 +183,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
                 Row(children: [
                   Expanded(
                     child: _kpiCard(
-                      'Confirmées',
+                      'Confirmed',
                       '${_stats.confirmed}',
                       Icons.check_circle_outline,
                       _accent,
@@ -192,7 +192,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
                   const SizedBox(width: 12),
                   Expanded(
                     child: _kpiCard(
-                      'En attente',
+                      'Pending',
                       '${_stats.pending}',
                       Icons.hourglass_top_outlined,
                       const Color(0xFFFF5722),
@@ -304,7 +304,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Occupation actuelle',
+            'Current occupancy',
             style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
@@ -350,13 +350,13 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
             ),
           ),
           const SizedBox(height: 20),
-          _summaryRow('Capacité max', '${_stats.maxCapacity} places'),
+          _summaryRow('Max capacity', '${_stats.maxCapacity} seats'),
           const SizedBox(height: 10),
-          _summaryRow('Bâtiments', '${_stats.batimentCount}'),
+          _summaryRow('Buildings', '${_stats.batimentCount}'),
           const SizedBox(height: 10),
-          _summaryRow('Total réservations', '${_stats.totalReservations}'),
+          _summaryRow('Total reservations', '${_stats.totalReservations}'),
           const SizedBox(height: 10),
-          _summaryRow('Annulées', '${_stats.cancelled}'),
+          _summaryRow('Cancelled', '${_stats.cancelled}'),
         ],
       ),
     );
@@ -391,7 +391,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Dernières réservations',
+                'Latest reservations',
                 style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -399,7 +399,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
               ),
               TextButton(
                 onPressed: () => widget.onNavigate?.call(2),
-                child: const Text('Voir tout',
+                child: const Text('See all',
                     style: TextStyle(color: _accent, fontSize: 13)),
               ),
             ],
@@ -409,7 +409,7 @@ class _ManagerDashboardContentState extends State<ManagerDashboardContent>
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
-                child: Text('Aucune réservation récente.',
+                child: Text('No recent reservations.',
                     style: TextStyle(color: _textGray)),
               ),
             )

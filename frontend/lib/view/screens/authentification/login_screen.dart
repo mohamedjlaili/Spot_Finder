@@ -66,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            result.errorMessage ?? 'Connexion échouée. Réessayez.',
+            result.errorMessage ?? 'Login failed. Please try again.',
             style: GoogleFonts.inter(color: Colors.white),
           ),
           backgroundColor: AppColor.errorColor,
@@ -106,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            result.errorMessage ?? 'Connexion Google échouée.',
+            result.errorMessage ?? 'Google sign-in failed.',
             style: GoogleFonts.inter(color: Colors.white),
           ),
           backgroundColor: AppColor.errorColor,
@@ -154,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Connexion avec Google',
+                  'Sign in with Google',
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -163,7 +163,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Entrez votre adresse email pour continuer',
+                  'Enter your email address to continue',
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     color: AppColor.textSecondaryColor,
@@ -200,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: SpotFinderButton(
-                    text: 'Continuer avec Google',
+                    text: 'Continue with Google',
                     onPressed: () {
                       Navigator.pop(ctx);
                       _executeGoogleSignIn();
@@ -239,7 +239,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         // ── Welcome text ─────────────────────────────────────────
         Text(
-          'Bon retour ! 👋',
+          'Welcome back! 👋',
           style: GoogleFonts.poppins(
             fontSize: 26,
             fontWeight: FontWeight.w700,
@@ -253,7 +253,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         const SizedBox(height: 6),
         Text(
-          'Connectez-vous à votre compte',
+          'Log in to your account',
           style: GoogleFonts.inter(
             fontSize: 14,
             color: AppColor.textSecondaryColor,
@@ -272,9 +272,9 @@ class _LoginScreenState extends State<LoginScreen> {
           prefixIcon: Icons.email_outlined,
           keyboardType: TextInputType.emailAddress,
           validator: (value) {
-            if (value == null || value.trim().isEmpty) return 'Email requis';
+            if (value == null || value.trim().isEmpty) return 'Email required';
             final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-            if (!emailRegex.hasMatch(value)) return 'Adresse email invalide';
+            if (!emailRegex.hasMatch(value)) return 'Invalid email address';
             return null;
           },
         )
@@ -286,7 +286,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         // ── Password ──────────────────────────────────────────────
         SpotFinderTextField(
-          label: 'Mot de passe',
+          label: 'Password',
           hintText: '••••••••',
           controller: _passwordController,
           prefixIcon: Icons.lock_outline_rounded,
@@ -302,7 +302,7 @@ class _LoginScreenState extends State<LoginScreen> {
             onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
           ),
           validator: (value) {
-            if (value == null || value.trim().isEmpty) return 'Mot de passe requis';
+            if (value == null || value.trim().isEmpty) return 'Password required';
             return null;
           },
         )
@@ -314,7 +314,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: CustomTextButton(
-            text: 'Mot de passe oublié ?',
+            text: 'Forgot password?',
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
@@ -329,7 +329,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         // ── Login button ──────────────────────────────────────────
         SpotFinderButton(
-          text: _isLoading ? '' : 'Se connecter',
+          text: _isLoading ? '' : 'Log in',
           onPressed: _isLoading ? () {} : _handleLogin,
           child: _isLoading
               ? const SizedBox(
@@ -355,7 +355,7 @@ class _LoginScreenState extends State<LoginScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                'ou',
+                'or',
                 style: GoogleFonts.inter(
                   color: AppColor.textSecondaryColor,
                   fontSize: 13,
@@ -385,7 +385,7 @@ class _LoginScreenState extends State<LoginScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Pas encore sur SpotFinder ? ',
+              'Not on SpotFinder yet? ',
               style: GoogleFonts.inter(
                 color: AppColor.textSecondaryColor,
                 fontSize: 13,
@@ -397,7 +397,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 MaterialPageRoute(builder: (_) => const RegisterScreen()),
               ),
               child: Text(
-                'S\'inscrire',
+                'Sign up',
                 style: GoogleFonts.poppins(
                   color: AppColor.buttonPrimaryColor,
                   fontWeight: FontWeight.w600,

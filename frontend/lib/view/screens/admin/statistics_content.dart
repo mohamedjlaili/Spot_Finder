@@ -48,7 +48,7 @@ class _StatisticsContentState extends State<StatisticsContent> {
             ElevatedButton(
               onPressed: _loadStats,
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF43A047)),
-              child: const Text('Réessayer'),
+              child: const Text('Retry'),
             ),
           ],
         ),
@@ -64,7 +64,7 @@ class _StatisticsContentState extends State<StatisticsContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Analyse des statistiques',
+              'Statistics Analysis',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -77,10 +77,10 @@ class _StatisticsContentState extends State<StatisticsContent> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildStatCard('Total réservations', '${_stats.totalReservations}', const Color(0xFF2196F3)),
-                _buildStatCard('Taux confirmé', '${_stats.confirmedRate}%', const Color(0xFF4CAF50)),
-                _buildStatCard('Taux annulé', '${_stats.cancelledRate}%', const Color(0xFFF44336)),
-                _buildStatCard('Taux attente', '${_stats.pendingRate}%', const Color(0xFFFF9800)),
+                _buildStatCard('Total reservations', '${_stats.totalReservations}', const Color(0xFF2196F3)),
+                _buildStatCard('Confirmed rate', '${_stats.confirmedRate}%', const Color(0xFF4CAF50)),
+                _buildStatCard('Cancelled rate', '${_stats.cancelledRate}%', const Color(0xFFF44336)),
+                _buildStatCard('Pending rate', '${_stats.pendingRate}%', const Color(0xFFFF9800)),
               ],
             ),
             const SizedBox(height: 24),
@@ -103,24 +103,24 @@ class _StatisticsContentState extends State<StatisticsContent> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Détails analytiques',
+                          const Text('Analytical details',
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                           const SizedBox(height: 24),
-                          _buildDetailRow('Nombre total des espaces', '${_stats.spaces}'),
+                          _buildDetailRow('Total number of spaces', '${_stats.spaces}'),
                           const SizedBox(height: 16),
-                          _buildDetailRow('Nombre total des gestionnaires', '${_stats.managers}'),
+                          _buildDetailRow('Total number of managers', '${_stats.managers}'),
                           const SizedBox(height: 16),
-                          _buildDetailRow('Nombre total des utilisateurs', '${_stats.users}'),
+                          _buildDetailRow('Total number of users', '${_stats.users}'),
                           const SizedBox(height: 16),
-                          _buildDetailRow('Espace le plus réservé', _stats.mostReservedSpace),
+                          _buildDetailRow('Most reserved space', _stats.mostReservedSpace),
                           const SizedBox(height: 16),
-                          _buildDetailRow('Gestionnaire le plus actif', _stats.mostActiveManager),
+                          _buildDetailRow('Most active manager', _stats.mostActiveManager),
                           const SizedBox(height: 16),
-                          _buildDetailRow("Réservations aujourd'hui", '${_stats.todayReservations}'),
+                          _buildDetailRow('Reservations today', '${_stats.todayReservations}'),
                           const SizedBox(height: 16),
-                          _buildDetailRow('Réservations cette semaine', '${_stats.weekReservations}'),
+                          _buildDetailRow('Reservations this week', '${_stats.weekReservations}'),
                           const SizedBox(height: 16),
-                          _buildDetailRow("Taux d'occupation global",
+                          _buildDetailRow('Overall occupancy rate',
                               '${_stats.confirmedRate}%'),
                         ],
                       ),
@@ -143,17 +143,17 @@ class _StatisticsContentState extends State<StatisticsContent> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Répartition par statut',
+                              const Text('Breakdown by status',
                                   style: TextStyle(
                                       fontWeight: FontWeight.bold, fontSize: 16)),
                               const SizedBox(height: 24),
-                              _buildStatusRow('Confirmées', '${_stats.confirmed}',
+                              _buildStatusRow('Confirmed', '${_stats.confirmed}',
                                   const Color(0xFFE8F5E9), const Color(0xFF4CAF50)),
                               const SizedBox(height: 16),
-                              _buildStatusRow('En attente', '${_stats.pending}',
+                              _buildStatusRow('Pending', '${_stats.pending}',
                                   const Color(0xFFFFF3E0), const Color(0xFFFF9800)),
                               const SizedBox(height: 16),
-                              _buildStatusRow('Annulées', '${_stats.cancelled}',
+                              _buildStatusRow('Cancelled', '${_stats.cancelled}',
                                   const Color(0xFFFFEBEE), const Color(0xFFF44336)),
                             ],
                           ),
@@ -174,8 +174,8 @@ class _StatisticsContentState extends State<StatisticsContent> {
                                       fontWeight: FontWeight.bold, fontSize: 14)),
                               SizedBox(height: 8),
                               Text(
-                                'Le taux de confirmation reste élevé. Les annulations '
-                                'représentent une part modérée des réservations.',
+                                'The confirmation rate remains high. Cancellations '
+                                'represent a moderate share of reservations.',
                                 style: TextStyle(
                                     color: Color(0xFF333333),
                                     fontSize: 14,

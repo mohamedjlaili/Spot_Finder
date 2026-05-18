@@ -497,7 +497,7 @@ class _SpaceDetailsScreenState extends State<SpaceDetailsScreen>
                                         'Building',
                                         s.batimentName.isNotEmpty
                                             ? s.batimentName
-                                            : 'Non spécifié',
+                                            : 'Not specified',
                                       ),
                                       Divider(
                                           color: Colors.white.withOpacity(0.06),
@@ -507,7 +507,7 @@ class _SpaceDetailsScreenState extends State<SpaceDetailsScreen>
                                         'Address',
                                         s.location.isNotEmpty
                                             ? s.location
-                                            : 'Non spécifié',
+                                            : 'Not specified',
                                       ),
                                       Divider(
                                           color: Colors.white.withOpacity(0.06),

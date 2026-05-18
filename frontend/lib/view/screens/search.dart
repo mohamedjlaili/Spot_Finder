@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_application_1/core/constants/app_color.dart';
@@ -16,216 +16,163 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  // Map state
+  // ── Map ─────────────────────────────────────────────────────────
   final MapController _mapController = MapController();
   LatLng? _currentLocation;
   bool _isLoadingLocation = true;
 
-  // Search parameters
-  double _radiusKm = 3.0;
-  
-  // All generated spaces
-  List<Map<String, dynamic>> _allMapSpaces = [];
+  // ── Data ─────────────────────────────────────────────────────────
+  /// All spaces fetched from the API (only those with coordinates)
+  List<_MapSpace> _allSpaces = [];
+  bool _isLoadingSpaces = true;
+  String? _loadError;
 
-  // Used to track which space card is currently focused
-  int _selectedSpaceIndex = 0;
+  // ── UI state ─────────────────────────────────────────────────────
+  int _selectedIndex = 0;
   final PageController _pageController = PageController(viewportFraction: 0.85);
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
-    _initLocationAndSpaces();
+    _initLocation();
+    _fetchSpaces();
   }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _searchCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _initLocationAndSpaces() async {
-    bool serviceEnabled;
-    LocationPermission permission;
-
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      _fallbackToTunis();
-      return;
-    }
-
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        _fallbackToTunis();
-        return;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      _fallbackToTunis();
-      return;
-    }
-
+  // ── Location ────────────────────────────────────────────────────
+  Future<void> _initLocation() async {
     try {
-      Position position = await Geolocator.getCurrentPosition(
+      bool enabled = await Geolocator.isLocationServiceEnabled();
+      if (!enabled) { _fallbackToTunis(); return; }
+
+      LocationPermission perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+        _fallbackToTunis(); return;
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
         timeLimit: const Duration(seconds: 5),
       );
-      _setLocation(LatLng(position.latitude, position.longitude));
-    } catch (e) {
+      _setLocation(LatLng(pos.latitude, pos.longitude));
+    } catch (_) {
       _fallbackToTunis();
     }
   }
 
-  void _fallbackToTunis() {
-    _setLocation(const LatLng(36.8065, 10.1815));
-  }
+  void _fallbackToTunis() => _setLocation(const LatLng(36.8065, 10.1815));
 
-  void _setLocation(LatLng location) {
+  void _setLocation(LatLng loc) {
     if (!mounted) return;
     setState(() {
-      _currentLocation = location;
+      _currentLocation = loc;
       _isLoadingLocation = false;
-      _allMapSpaces = _generateNearbyRealSpaces(location);
     });
-    
-    // Move map to new location
     Future.delayed(const Duration(milliseconds: 300), () {
-      if (mounted && _currentLocation != null) {
-        _recenterMap();
-      }
+      if (mounted) _recenterMap();
     });
   }
 
-  // Generate real spaces with exact distances distributed around the user
-  List<Map<String, dynamic>> _generateNearbyRealSpaces(LatLng center) {
-    final random = math.Random(42); // fixed seed so spaces don't jump around on rebuild
-    
-    final realNames = [
-      {'name': 'Level 1', 'rating': 4.8, 'price': '6 DT/hr', 'tags': ['Startups', 'Vibrant'], 'distKm': 0.8},
-      {'name': 'Cogite Coworking', 'rating': 4.9, 'price': '6 DT/hr', 'tags': ['WiFi', 'Community'], 'distKm': 1.2},
-      {'name': '111-CoThink', 'rating': 4.7, 'price': '5 DT/hr', 'tags': ['Meeting Rooms'], 'distKm': 2.5},
-      {'name': 'The Green Box', 'rating': 4.8, 'price': '4 DT/hr', 'tags': ['Eco-friendly', 'AC'], 'distKm': 4.1},
-      {'name': 'Ideal Coworking', 'rating': 4.6, 'price': '8 DT/hr', 'tags': ['Corporate', 'High Speed'], 'distKm': 6.3},
-      {'name': 'COSER Space', 'rating': 4.5, 'price': '5 DT/hr', 'tags': ['WiFi', 'Coffee'], 'distKm': 8.5},
-      {'name': 'Regus Workspace', 'rating': 4.3, 'price': '10 DT/hr', 'tags': ['Premium', 'Private'], 'distKm': 12.0},
-      {'name': 'Jasmine Hall', 'rating': 4.4, 'price': '7 DT/hr', 'tags': ['Quiet', 'AC'], 'distKm': 14.5},
-      {'name': 'Westeria Hub', 'rating': 4.7, 'price': '5 DT/hr', 'tags': ['24/7', 'Student'], 'distKm': 3.5},
-      {'name': 'Tech Station', 'rating': 4.6, 'price': '6 DT/hr', 'tags': ['Developers', 'Dual Monitors'], 'distKm': 18.0},
-    ];
+  // ── Fetch spaces from API ────────────────────────────────────────
+  Future<void> _fetchSpaces() async {
+    setState(() { _isLoadingSpaces = true; _loadError = null; });
+    final result = await HomeService.fetchSpaces();
+    if (!mounted) return;
 
-    List<Map<String, dynamic>> generated = [];
-    
-    for (var space in realNames) {
-      final double targetDistKm = space['distKm'] as double;
-      // 1 degree is roughly 111.32 km
-      final double offsetDegrees = targetDistKm / 111.32;
-      
-      // Random angle
-      final double angle = random.nextDouble() * 2 * math.pi;
-      
-      final lat = center.latitude + (offsetDegrees * math.cos(angle));
-      final lng = center.longitude + (offsetDegrees * math.sin(angle) / math.cos(center.latitude * math.pi / 180));
-      
-      // Recalculate exact distance to be safe
-      final distance = const Distance().as(LengthUnit.Meter, center, LatLng(lat, lng)) / 1000.0;
-      
-      generated.add({
-        'name': space['name'],
-        'rating': space['rating'],
-        'price': space['price'],
-        'distanceKm': distance,
-        'distanceStr': '${distance.toStringAsFixed(1)} km',
-        'seats': '${random.nextInt(10) + 1} seats left',
-        'tags': space['tags'],
-        'coordinates': LatLng(lat, lng),
-        // Mock HomeSpace data for details screen compatibility
-        'model': HomeSpace(
-          id: random.nextInt(1000),
-          name: space['name'] as String,
-          type: 'Coworking',
-          location: '${distance.toStringAsFixed(1)} km away',
-          batimentName: 'Business Center',
-          capacity: 50,
-          seatsLeft: random.nextInt(10) + 1,
-          status: 'disponible',
-          prix: double.parse((space['price'] as String).split(' ')[0]),
-          images: [],
-          managerName: 'Admin',
-          managerPhone: '22334455',
-          tags: space['tags'] as List<String>,
-        )
+    if (result.success) {
+      // Keep only spaces whose building has GPS coordinates
+      final withCoords = (result.data ?? [])
+          .where((s) => s.latitude != null && s.longitude != null)
+          .map((s) => _MapSpace(
+                space: s,
+                coordinates: LatLng(s.latitude!, s.longitude!),
+              ))
+          .toList();
+      setState(() {
+        _allSpaces = withCoords;
+        _isLoadingSpaces = false;
+        _selectedIndex = 0;
+      });
+    } else {
+      setState(() {
+        _loadError = result.errorMessage ?? 'Failed to load spaces.';
+        _isLoadingSpaces = false;
       });
     }
-    
-    // Sort by distance
-    generated.sort((a, b) => (a['distanceKm'] as double).compareTo(b['distanceKm'] as double));
-    return generated;
   }
 
-  // Filter spaces based on current slider radius
-  List<Map<String, dynamic>> get _visibleSpaces {
-    return _allMapSpaces.where((s) => (s['distanceKm'] as double) <= _radiusKm).toList();
+  // ── Filtered list (search) ────────────────────────────────────────
+  List<_MapSpace> get _visibleSpaces {
+    if (_searchQuery.isEmpty) return _allSpaces;
+    final q = _searchQuery.toLowerCase();
+    return _allSpaces
+        .where((s) =>
+            s.space.name.toLowerCase().contains(q) ||
+            s.space.batimentName.toLowerCase().contains(q) ||
+            s.space.location.toLowerCase().contains(q))
+        .toList();
   }
 
+  // ── Map helpers ───────────────────────────────────────────────────
   void _onMarkerTapped(int index) {
-    setState(() {
-      _selectedSpaceIndex = index;
-    });
-    
     final spaces = _visibleSpaces;
-    if (index >= 0 && index < spaces.length) {
-      _mapController.move(spaces[index]['coordinates'], 15.0);
-      _pageController.animateToPage(
-        index,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    }
+    if (index < 0 || index >= spaces.length) return;
+    setState(() => _selectedIndex = index);
+    _mapController.move(spaces[index].coordinates, 15.0);
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
   }
 
   void _recenterMap() {
-    if (_currentLocation != null) {
-      // Zoom out slightly more as the radius increases
-      double zoom = 14.0;
-      if (_radiusKm > 5) zoom = 12.5;
-      if (_radiusKm > 10) zoom = 11.5;
-      if (_radiusKm > 15) zoom = 10.5;
-      
-      _mapController.move(_currentLocation!, zoom);
+    if (_currentLocation == null) return;
+    final spaces = _visibleSpaces;
+    if (spaces.length == 1) {
+      _mapController.move(spaces.first.coordinates, 15.0);
+    } else {
+      _mapController.move(_currentLocation!, 13.0);
     }
   }
 
+  // ── Build ─────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    final visibleSpaces = _visibleSpaces;
-    
-    // Reset selection if it goes out of bounds when radius changes
-    if (_selectedSpaceIndex >= visibleSpaces.length) {
-      _selectedSpaceIndex = math.max(0, visibleSpaces.length - 1);
+    final visible = _visibleSpaces;
+    if (_selectedIndex >= visible.length) {
+      _selectedIndex = visible.isEmpty ? 0 : visible.length - 1;
     }
 
     return Scaffold(
       backgroundColor: AppColor.primaryColor,
       body: Stack(
         children: [
-          // ── 1. Map Background ──
-          _buildMap(visibleSpaces),
+          // ── Map ──────────────────────────────────────────────────
+          _buildMap(visible),
 
-          // ── 2. Top Bar (Radius Slider & Stats) ──
+          // ── Top bar ──────────────────────────────────────────────
           Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _buildTopPanel(visibleSpaces.length),
+            top: 0, left: 0, right: 0,
+            child: _buildTopPanel(visible.length),
           ),
 
-          // ── 3. Floating Action Buttons (Recenter) ──
+          // ── Recenter FAB ─────────────────────────────────────────
           if (!_isLoadingLocation)
             Positioned(
               right: 20,
-              bottom: visibleSpaces.isNotEmpty ? 220 : 40,
+              bottom: visible.isNotEmpty ? 220 : 40,
               child: FloatingActionButton(
                 heroTag: 'recenter_btn',
                 backgroundColor: AppColor.buttonPrimaryColor,
@@ -234,22 +181,54 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
 
-          // ── 4. Bottom Horizontal Cards ──
-          if (!_isLoadingLocation && visibleSpaces.isNotEmpty)
+          // ── Refresh FAB ──────────────────────────────────────────
+          if (!_isLoadingSpaces)
             Positioned(
-              bottom: 20,
-              left: 0,
-              right: 0,
-              height: 180,
-              child: _buildBottomCards(visibleSpaces),
+              right: 20,
+              bottom: visible.isNotEmpty ? 290 : 110,
+              child: FloatingActionButton(
+                heroTag: 'refresh_btn',
+                backgroundColor: AppColor.inputFillColor,
+                onPressed: _fetchSpaces,
+                child: const Icon(Icons.refresh, color: Colors.white70),
+              ),
             ),
-            
-          // ── Loading overlay ──
-          if (_isLoadingLocation)
+
+          // ── Bottom cards ─────────────────────────────────────────
+          if (!_isLoadingSpaces && visible.isNotEmpty)
+            Positioned(
+              bottom: 20, left: 0, right: 0, height: 180,
+              child: _buildBottomCards(visible),
+            ),
+
+          // ── Empty state ──────────────────────────────────────────
+          if (!_isLoadingSpaces && _allSpaces.isEmpty && _loadError == null)
+            _buildEmptyState(),
+
+          // ── Error state ──────────────────────────────────────────
+          if (_loadError != null)
+            _buildErrorState(),
+
+          // ── Loading overlay ───────────────────────────────────────
+          if (_isLoadingLocation || _isLoadingSpaces)
             Container(
-              color: AppColor.primaryColor.withOpacity(0.7),
-              child: const Center(
-                child: CircularProgressIndicator(color: AppColor.buttonPrimaryColor),
+              color: AppColor.primaryColor.withValues(alpha: 0.7),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(
+                        color: AppColor.buttonPrimaryColor),
+                    const SizedBox(height: 16),
+                    Text(
+                      _isLoadingLocation
+                          ? 'Getting your location…'
+                          : 'Loading spaces…',
+                      style: GoogleFonts.poppins(
+                          color: Colors.white70, fontSize: 14),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -257,43 +236,27 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildMap(List<Map<String, dynamic>> visibleSpaces) {
+  // ── Map widget ────────────────────────────────────────────────────
+  Widget _buildMap(List<_MapSpace> spaces) {
     return FlutterMap(
       mapController: _mapController,
       options: MapOptions(
         initialCenter: _currentLocation ?? const LatLng(36.8065, 10.1815),
-        initialZoom: 14.0,
+        initialZoom: 13.0,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
       ),
       children: [
-        // Dark mode OSM tiles
         TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           userAgentPackageName: 'com.spotfinder.app',
         ),
-        
-        // Dynamic Radius Circle
-        if (_currentLocation != null)
-          CircleLayer(
-            circles: [
-              CircleMarker(
-                point: _currentLocation!,
-                color: AppColor.buttonPrimaryColor.withOpacity(0.10),
-                borderColor: AppColor.buttonPrimaryColor.withOpacity(0.4),
-                borderStrokeWidth: 2,
-                useRadiusInMeter: true,
-                radius: _radiusKm * 1000, // km to meters
-              ),
-            ],
-          ),
-          
-        // Markers
+
+        // User location marker
         if (_currentLocation != null)
           MarkerLayer(
             markers: [
-              // User Location Marker
               Marker(
                 point: _currentLocation!,
                 width: 60,
@@ -306,7 +269,8 @@ class _SearchScreenState extends State<SearchScreen> {
                       height: 60,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColor.buttonPrimaryColor.withOpacity(0.2),
+                        color: AppColor.buttonPrimaryColor
+                            .withValues(alpha: 0.2),
                       ),
                     ),
                     Container(
@@ -315,87 +279,131 @@ class _SearchScreenState extends State<SearchScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: Colors.white,
-                        border: Border.all(color: AppColor.buttonPrimaryColor, width: 6),
+                        border: Border.all(
+                            color: AppColor.buttonPrimaryColor, width: 5),
                         boxShadow: const [
-                          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4))
+                          BoxShadow(
+                              color: Colors.black26,
+                              blurRadius: 8,
+                              offset: Offset(0, 4))
                         ],
                       ),
                     ),
                   ],
                 ),
               ),
-              
-              // Coworking Spaces Markers
-              ...visibleSpaces.asMap().entries.map((entry) {
-                final index = entry.key;
-                final space = entry.value;
-                final isSelected = _selectedSpaceIndex == index && visibleSpaces.length > 1;
-                
-                return Marker(
-                  point: space['coordinates'],
-                  width: 50,
-                  height: 50,
-                  child: GestureDetector(
-                    onTap: () => _onMarkerTapped(index),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeOut,
-                      transform: Matrix4.identity()..scale(isSelected ? 1.2 : 1.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: isSelected ? AppColor.buttonPrimaryColor : AppColor.inputFillColor,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected ? Colors.white : Colors.white38,
-                                width: 2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: isSelected ? AppColor.buttonPrimaryColor.withOpacity(0.5) : Colors.black45,
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                )
-                              ],
+            ],
+          ),
+
+        // Building markers
+        if (spaces.isNotEmpty)
+          MarkerLayer(
+            markers: spaces.asMap().entries.map((entry) {
+              final i = entry.key;
+              final ms = entry.value;
+              final isSelected = _selectedIndex == i;
+
+              return Marker(
+                point: ms.coordinates,
+                width: 70,
+                height: 70,
+                child: GestureDetector(
+                  onTap: () => _onMarkerTapped(i),
+                  child: AnimatedScale(
+                    scale: isSelected ? 1.25 : 1.0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColor.buttonPrimaryColor
+                                : AppColor.inputFillColor,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isSelected
+                                  ? Colors.white
+                                  : Colors.white30,
+                              width: 1.5,
                             ),
-                            child: Icon(
-                              Icons.business_center,
-                              color: isSelected ? Colors.white : AppColor.iconColor,
-                              size: 16,
-                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: isSelected
+                                    ? AppColor.buttonPrimaryColor
+                                        .withValues(alpha: 0.5)
+                                    : Colors.black54,
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              )
+                            ],
                           ),
-                        ],
-                      ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.apartment_rounded,
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColor.iconColor,
+                                size: 14,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                ms.space.priceLabel,
+                                style: GoogleFonts.poppins(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : AppColor.buttonPrimaryColor,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Triangle pointer
+                        CustomPaint(
+                          size: const Size(12, 6),
+                          painter: _TrianglePainter(
+                            color: isSelected
+                                ? AppColor.buttonPrimaryColor
+                                : AppColor.inputFillColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              }),
-            ],
+                ),
+              );
+            }).toList(),
           ),
       ],
     );
   }
 
+  // ── Top panel ─────────────────────────────────────────────────────
   Widget _buildTopPanel(int count) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 24),
+      padding: EdgeInsets.fromLTRB(
+          20, MediaQuery.of(context).padding.top + 16, 20, 24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppColor.primaryColor.withOpacity(0.95),
-            AppColor.primaryColor.withOpacity(0.8),
-            AppColor.primaryColor.withOpacity(0.0),
+            AppColor.primaryColor.withValues(alpha: 0.97),
+            AppColor.primaryColor.withValues(alpha: 0.8),
+            AppColor.primaryColor.withValues(alpha: 0.0),
           ],
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Title row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -405,97 +413,80 @@ class _SearchScreenState extends State<SearchScreen> {
                   color: Colors.white,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  shadows: [const Shadow(color: Colors.black45, blurRadius: 4)],
+                  shadows: const [
+                    Shadow(color: Colors.black45, blurRadius: 4)
+                  ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColor.buttonPrimaryColor.withOpacity(0.2),
+                  color: AppColor.buttonPrimaryColor.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColor.buttonPrimaryColor.withOpacity(0.5)),
-                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+                  border: Border.all(
+                      color:
+                          AppColor.buttonPrimaryColor.withValues(alpha: 0.5)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.map, color: AppColor.buttonPrimaryColor, size: 14),
+                    const Icon(Icons.apartment,
+                        color: AppColor.buttonPrimaryColor, size: 14),
                     const SizedBox(width: 6),
                     Text(
-                      '$count espaces',
-                      style: GoogleFonts.poppins(color: AppColor.buttonPrimaryColor, fontSize: 12, fontWeight: FontWeight.w600),
+                      '$count place${count != 1 ? 's' : ''}',
+                      style: GoogleFonts.poppins(
+                          color: AppColor.buttonPrimaryColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          
-          // Radius Control Panel
+          const SizedBox(height: 14),
+
+          // Search bar
           Container(
-            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColor.inputFillColor.withOpacity(0.85),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white24),
-              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.radar, color: Colors.white70, size: 18),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Rayon de recherche',
-                          style: GoogleFonts.poppins(color: Colors.white70, fontSize: 13),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      '${_radiusKm.toInt()} km',
-                      style: GoogleFonts.poppins(
-                        color: AppColor.buttonPrimaryColor,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                SliderTheme(
-                  data: SliderThemeData(
-                    activeTrackColor: AppColor.buttonPrimaryColor,
-                    inactiveTrackColor: Colors.white12,
-                    thumbColor: Colors.white,
-                    overlayColor: AppColor.buttonPrimaryColor.withOpacity(0.2),
-                    trackHeight: 6,
-                  ),
-                  child: Slider(
-                    value: _radiusKm,
-                    min: 1.0,
-                    max: 20.0,
-                    divisions: 19,
-                    onChanged: (val) {
-                      setState(() {
-                        _radiusKm = val;
-                      });
-                      _recenterMap();
-                    },
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('1 km', style: GoogleFonts.poppins(color: Colors.white38, fontSize: 10)),
-                    Text('20 km', style: GoogleFonts.poppins(color: Colors.white38, fontSize: 10)),
-                  ],
-                ),
+              color: AppColor.inputFillColor.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white12),
+              boxShadow: const [
+                BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 10,
+                    offset: Offset(0, 4))
               ],
+            ),
+            child: TextField(
+              controller: _searchCtrl,
+              style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
+              onChanged: (v) => setState(() {
+                _searchQuery = v;
+                _selectedIndex = 0;
+              }),
+              decoration: InputDecoration(
+                hintText: 'Search by name, building or address…',
+                hintStyle:
+                    GoogleFonts.inter(color: Colors.white38, fontSize: 13),
+                prefixIcon:
+                    const Icon(Icons.search, color: Colors.white38, size: 20),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? GestureDetector(
+                        onTap: () => setState(() {
+                          _searchCtrl.clear();
+                          _searchQuery = '';
+                        }),
+                        child: const Icon(Icons.close,
+                            color: Colors.white38, size: 18),
+                      )
+                    : null,
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 14),
+              ),
             ),
           ),
         ],
@@ -503,20 +494,21 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildBottomCards(List<Map<String, dynamic>> visibleSpaces) {
+  // ── Bottom swipeable cards ────────────────────────────────────────
+  Widget _buildBottomCards(List<_MapSpace> spaces) {
     return PageView.builder(
       controller: _pageController,
-      itemCount: visibleSpaces.length,
-      onPageChanged: (index) {
-        setState(() {
-          _selectedSpaceIndex = index;
-        });
-        _mapController.move(visibleSpaces[index]['coordinates'], 15.0);
+      itemCount: spaces.length,
+      onPageChanged: (i) {
+        setState(() => _selectedIndex = i);
+        _mapController.move(spaces[i].coordinates, 15.0);
       },
-      itemBuilder: (context, index) {
-        final space = visibleSpaces[index];
-        final isSelected = _selectedSpaceIndex == index;
-        
+      itemBuilder: (context, i) {
+        final ms = spaces[i];
+        final s = ms.space;
+        final isSelected = _selectedIndex == i;
+        final hasImage = s.images.isNotEmpty;
+
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
@@ -526,16 +518,20 @@ class _SearchScreenState extends State<SearchScreen> {
             top: isSelected ? 0 : 10,
           ),
           decoration: BoxDecoration(
-            color: AppColor.inputFillColor.withOpacity(0.95),
+            color: AppColor.inputFillColor.withValues(alpha: 0.97),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: isSelected ? AppColor.buttonPrimaryColor : Colors.white10,
+              color: isSelected
+                  ? AppColor.buttonPrimaryColor
+                  : Colors.white10,
               width: isSelected ? 2 : 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: isSelected ? AppColor.buttonPrimaryColor.withOpacity(0.2) : Colors.black45,
-                blurRadius: 15,
+                color: isSelected
+                    ? AppColor.buttonPrimaryColor.withValues(alpha: 0.25)
+                    : Colors.black45,
+                blurRadius: 16,
                 offset: const Offset(0, 8),
               )
             ],
@@ -544,14 +540,11 @@ class _SearchScreenState extends State<SearchScreen> {
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(24),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => SpaceDetailsScreen(space: space['model']),
-                  ),
-                );
-              },
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => SpaceDetailsScreen(space: s)),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -561,75 +554,109 @@ class _SearchScreenState extends State<SearchScreen> {
                       width: 80,
                       height: double.infinity,
                       decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
                         gradient: LinearGradient(
                           colors: [
-                            AppColor.buttonPrimaryColor.withOpacity(0.35),
-                            AppColor.buttonSecondaryColor.withOpacity(0.45),
+                            AppColor.buttonPrimaryColor
+                                .withValues(alpha: 0.35),
+                            AppColor.buttonSecondaryColor
+                                .withValues(alpha: 0.45),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Center(
-                        child: Icon(
-                          Icons.business_center,
-                          color: Colors.white.withOpacity(0.5),
-                          size: 32,
-                        ),
-                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: hasImage
+                          ? Image.network(s.images.first,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const _BuildingIcon())
+                          : const _BuildingIcon(),
                     ),
                     const SizedBox(width: 16),
-                    
+
                     // Info
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+                          // Name
                           Text(
-                            space['name'],
+                            s.name,
                             style: GoogleFonts.poppins(
                               color: Colors.white,
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 3),
+                          // Building + location
                           Row(
                             children: [
-                              const Icon(Icons.near_me, color: AppColor.buttonPrimaryColor, size: 14),
+                              const Icon(Icons.apartment,
+                                  color: AppColor.iconColor, size: 13),
                               const SizedBox(width: 4),
-                              Text(
-                                space['distanceStr'],
-                                style: GoogleFonts.poppins(color: AppColor.iconColor, fontSize: 12),
-                              ),
-                              const SizedBox(width: 12),
-                              const Icon(Icons.star_rounded, color: AppColor.warningColor, size: 14),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${space['rating']}',
-                                style: GoogleFonts.poppins(color: Colors.white, fontSize: 12),
+                              Expanded(
+                                child: Text(
+                                  s.batimentName.isNotEmpty
+                                      ? s.batimentName
+                                      : s.location,
+                                  style: GoogleFonts.poppins(
+                                      color: AppColor.iconColor,
+                                      fontSize: 11),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                           ),
+                          const SizedBox(height: 4),
+                          // Tags row
+                          if (s.tags.isNotEmpty)
+                            Wrap(
+                              spacing: 4,
+                              children: s.tags.take(2).map((t) => Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: AppColor.buttonPrimaryColor
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  t,
+                                  style: GoogleFonts.inter(
+                                    color: AppColor.buttonPrimaryColor,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              )).toList(),
+                            ),
                           const Spacer(),
+                          // Price + capacity
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF22C55E).withOpacity(0.15),
+                                  color: const Color(0xFF22C55E)
+                                      .withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  space['seats'],
-                                  style: GoogleFonts.poppins(color: const Color(0xFF22C55E), fontSize: 10, fontWeight: FontWeight.w600),
+                                  '${s.seatsLeft} seats',
+                                  style: GoogleFonts.poppins(
+                                      color: const Color(0xFF22C55E),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600),
                                 ),
                               ),
                               Text(
-                                space['price'],
+                                s.priceLabel,
                                 style: GoogleFonts.poppins(
                                   color: AppColor.buttonPrimaryColor,
                                   fontSize: 14,
@@ -650,4 +677,135 @@ class _SearchScreenState extends State<SearchScreen> {
       },
     );
   }
+
+  // ── Empty state ───────────────────────────────────────────────────
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColor.inputFillColor,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.location_off_outlined,
+                  color: Colors.white38, size: 40),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'No spaces on map yet',
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Ask a manager to add their building with GPS coordinates — it will appear here automatically.',
+              textAlign: TextAlign.center,
+              style:
+                  GoogleFonts.inter(color: Colors.white54, fontSize: 13),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: _fetchSpaces,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Refresh'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColor.buttonPrimaryColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Error state ───────────────────────────────────────────────────
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off_rounded,
+                color: Colors.redAccent, size: 48),
+            const SizedBox(height: 16),
+            Text(
+              'Could not load spaces',
+              style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _loadError ?? '',
+              style: GoogleFonts.inter(color: Colors.white54, fontSize: 12),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: _fetchSpaces,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try again'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColor.buttonPrimaryColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Internal data model ─────────────────────────────────────────────
+class _MapSpace {
+  final HomeSpace space;
+  final LatLng coordinates;
+  const _MapSpace({required this.space, required this.coordinates});
+}
+
+// ── Building icon placeholder ───────────────────────────────────────
+class _BuildingIcon extends StatelessWidget {
+  const _BuildingIcon();
+  @override
+  Widget build(BuildContext context) => Icon(
+        Icons.apartment_rounded,
+        color: Colors.white.withValues(alpha: 0.4),
+        size: 32,
+      );
+}
+
+// ── Triangle pointer for markers ────────────────────────────────────
+class _TrianglePainter extends CustomPainter {
+  final Color color;
+  const _TrianglePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final path = ui.Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_TrianglePainter old) => old.color != color;
 }

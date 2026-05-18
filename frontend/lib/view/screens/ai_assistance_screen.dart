@@ -18,22 +18,22 @@ class _AIAssistanceScreenState extends State<AIAssistanceScreen> {
     {
       "role": "ai",
       "text":
-          "Bonjour ! Je suis l'assistant IA de SpotFinder. Comment puis-je vous aider à trouver l'espace de coworking idéal aujourd'hui ?",
+          "Hello! I am the SpotFinder AI assistant. How can I help you find the ideal coworking space today?",
     },
   ];
 
   // Quick action chips suggested to the user
   final List<String> _suggestions = [
-    "Quel est l'espace le plus proche ?",
-    "Quels sont les prix en moyenne ?",
-    "Comment réserver un espace ?",
-    "Y a-t-il des espaces ouverts 24/7 ?",
-    "Proposez-vous des salles de réunion ?",
-    "Je cherche un endroit calme",
-    "Quels sont les moyens de paiement ?",
-    "Où trouver du bon café ?",
-    "Comment annuler une réservation ?",
-    "Comment devenir partenaire ?",
+    "What is the nearest space?",
+    "What are the average prices?",
+    "How do I book a space?",
+    "Are there 24/7 open spaces?",
+    "Do you offer meeting rooms?",
+    "I am looking for a quiet place",
+    "What are the payment methods?",
+    "Where to find good coffee?",
+    "How to cancel a reservation?",
+    "How to become a partner?",
   ];
 
   void _scrollToBottom() {
@@ -75,44 +75,44 @@ class _AIAssistanceScreenState extends State<AIAssistanceScreen> {
 
   // Simple hardcoded NLP for demonstration based on the app's context
   String _generateAIResponse(String input) {
-    if (input.contains("proche") || input.contains("près") || input.contains("nearest")) {
-      return "D'après votre position actuelle, l'espace le plus proche est 'Level 1' (à environ 0.8 km). Il propose un tarif très abordable de 6 DT/hr et est idéal pour les startups !";
+    if (input.contains("nearest") || input.contains("close") || input.contains("proche")) {
+      return "Based on your current location, the nearest space is 'Level 1' (about 0.8 km away). It offers a very affordable rate of 6 DT/hr and is ideal for startups!";
     } 
-    else if (input.contains("prix") || input.contains("tarif") || input.contains("coûte") || input.contains("moyenne")) {
-      return "Les prix de nos espaces partenaires varient généralement entre 4 DT/hr (comme 'The Green Box') et 10 DT/hr pour les bureaux premium (comme 'Regus Workspace'). La moyenne est autour de 5 à 6 DT/hr.";
+    else if (input.contains("price") || input.contains("rate") || input.contains("cost") || input.contains("average")) {
+      return "The prices of our partner spaces generally vary between 4 DT/hr (like 'The Green Box') and 10 DT/hr for premium offices (like 'Regus Workspace'). The average is around 5 to 6 DT/hr.";
     } 
-    else if (input.contains("réserver") || input.contains("réservation") || input.contains("book")) {
-      return "Pour réserver, naviguez vers l'onglet 'Explore Spaces', choisissez un espace qui vous plaît, puis cliquez sur le bouton 'Réserver'. Vous pourrez alors choisir la date et l'heure !";
+    else if (input.contains("book") || input.contains("reservation") || input.contains("réserver")) {
+      return "To book, navigate to the 'Explore Spaces' tab, choose a space you like, then click on the 'Book Now' button. You can then choose the date and time!";
     }
-    else if (input.contains("24") || input.contains("nuit") || input.contains("tard") || input.contains("ouvert")) {
-      return "Oui, absolument ! Des espaces comme 'Westeria Hub' sont ouverts 24h/24 et 7j/7. Parfait pour les étudiants ou les freelances qui aiment travailler tard la nuit.";
+    else if (input.contains("24") || input.contains("night") || input.contains("late") || input.contains("open")) {
+      return "Yes, absolutely! Spaces like 'Westeria Hub' are open 24/7. Perfect for students or freelancers who like to work late at night.";
     }
-    else if (input.contains("réunion") || input.contains("meeting") || input.contains("salle")) {
-      return "Oui, plusieurs espaces proposent des salles de réunion privées équipées de projecteurs et de tableaux blancs. Je vous recommande '111-CoThink' ou 'Ideal Coworking' pour vos réunions d'équipe.";
+    else if (input.contains("meeting") || input.contains("room") || input.contains("salle")) {
+      return "Yes, several spaces offer private meeting rooms equipped with projectors and whiteboards. I recommend '111-CoThink' or 'Ideal Coworking' for your team meetings.";
     }
-    else if (input.contains("calme") || input.contains("quiet") || input.contains("silence")) {
-      return "Si vous avez besoin d'une concentration maximale, je vous recommande vivement 'Jasmine Hall' ou 'The Green Box' qui disposent de zones de silence strictes (Quiet Zones).";
+    else if (input.contains("quiet") || input.contains("silent") || input.contains("calme")) {
+      return "If you need maximum concentration, I highly recommend 'Jasmine Hall' or 'The Green Box' which have strict silence zones (Quiet Zones).";
     } 
-    else if (input.contains("paiement") || input.contains("payer") || input.contains("carte")) {
-      return "Les paiements sont très flexibles. Vous pouvez payer sur place à l'accueil de l'espace de coworking, ou utiliser le paiement en ligne via Carte Bancaire ou mobile payment (D17, Flouci).";
+    else if (input.contains("payment") || input.contains("pay") || input.contains("card")) {
+      return "Payments are very flexible. You can pay on-site at the coworking space reception, or use online payment via credit card or mobile payment (D17, Flouci).";
     }
-    else if (input.contains("café") || input.contains("manger") || input.contains("coffee")) {
-      return "Presque tous nos partenaires proposent un coin café ! Mais si vous cherchez les meilleurs espaces café intégrés pour vos pauses, 'Cogite' et 'COSER Space' sont très populaires.";
+    else if (input.contains("coffee") || input.contains("food") || input.contains("café")) {
+      return "Almost all of our partners offer a coffee corner! But if you are looking for the best integrated coffee spaces for your breaks, 'Cogite' and 'COSER Space' are very popular.";
     }
-    else if (input.contains("annuler") || input.contains("annulation")) {
-      return "Oui, vous pouvez annuler gratuitement une réservation jusqu'à 24h à l'avance. Allez simplement sur la page d'accueil dans la section 'Vos Réservations'.";
+    else if (input.contains("cancel") || input.contains("cancellation")) {
+      return "Yes, you can cancel a reservation for free up to 24 hours in advance. Simply go to the home page in the 'Your Reservations' section.";
     }
-    else if (input.contains("partenaire") || input.contains("manager") || input.contains("ajouter")) {
-      return "Vous possédez un espace ? Génial ! Pour devenir partenaire, il suffit de créer un nouveau compte sur SpotFinder et de sélectionner le rôle 'Manager'. Vous pourrez ensuite ajouter et gérer vos espaces.";
+    else if (input.contains("partner") || input.contains("manager") || input.contains("add")) {
+      return "Do you own a space? Great! To become a partner, simply create a new account on SpotFinder and select the 'Manager' role. You can then add and manage your spaces.";
     }
-    else if (input.contains("numéro") || input.contains("contact") || input.contains("téléphone")) {
-      return "Vous pouvez contacter les gestionnaires directement depuis la page de chaque espace. Pour le support général SpotFinder, appelez le +216 22 33 44 55.";
+    else if (input.contains("number") || input.contains("contact") || input.contains("phone")) {
+      return "You can contact the managers directly from the page of each space. For general SpotFinder support, call +216 22 33 44 55.";
     } 
     else if (input.contains("wifi") || input.contains("internet")) {
-      return "Ne vous inquiétez pas, 100% de nos espaces partenaires (comme 'Cogite' ou '111-CoThink') offrent une connexion WiFi Haut Débit (Fibre Optique) incluse dans le prix horaire.";
+      return "Don't worry, 100% of our partner spaces (like 'Cogite' or '111-CoThink') offer high-speed WiFi connection (Fiber Optic) included in the hourly rate.";
     }
     else {
-      return "C'est une excellente question ! Je suis encore en phase d'apprentissage, mais je peux parfaitement vous renseigner sur les prix, les salles de réunion, la réservation ou les commodités. N'hésitez pas à cliquer sur l'une des questions suggérées !";
+      return "That's an excellent question! I am still in the learning phase, but I can easily inform you about prices, meeting rooms, booking, or amenities. Feel free to click on one of the suggested questions!";
     }
   }
 
@@ -264,7 +264,7 @@ class _AIAssistanceScreenState extends State<AIAssistanceScreen> {
                         controller: _messageController,
                         style: GoogleFonts.poppins(color: Colors.white, fontSize: 14),
                         decoration: InputDecoration(
-                          hintText: "Demandez à l'IA...",
+                          hintText: "Ask AI...",
                           hintStyle: GoogleFonts.poppins(color: Colors.white54, fontSize: 14),
                           border: InputBorder.none,
                         ),

@@ -61,28 +61,28 @@ class _DashboardContentState extends State<DashboardContent> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(child: _buildSummaryCard('Espaces', '${_stats.spaces}', Icons.door_front_door_outlined, const Color(0xFF4CAF50), onTap: () => widget.onNavigate?.call(2))),
+                  Expanded(child: _buildSummaryCard('Spaces', '${_stats.spaces}', Icons.door_front_door_outlined, const Color(0xFF4CAF50), onTap: () => widget.onNavigate?.call(2))),
                   const SizedBox(width: 16),
-                  Expanded(child: _buildSummaryCard('Gestionnaires', '${_stats.managers}', Icons.people_outline, const Color(0xFFFF9800), onTap: () => widget.onNavigate?.call(1))),
+                  Expanded(child: _buildSummaryCard('Managers', '${_stats.managers}', Icons.people_outline, const Color(0xFFFF9800), onTap: () => widget.onNavigate?.call(1))),
                   const SizedBox(width: 16),
-                  Expanded(child: _buildSummaryCard('Réservations', '${_stats.totalReservations}', Icons.calendar_today_outlined, const Color(0xFF2196F3), onTap: () => widget.onNavigate?.call(3))),
+                  Expanded(child: _buildSummaryCard('Reservations', '${_stats.totalReservations}', Icons.calendar_today_outlined, const Color(0xFF2196F3), onTap: () => widget.onNavigate?.call(3))),
                   const SizedBox(width: 16),
-                  Expanded(child: _buildSummaryCard('Utilisateurs', '${_stats.users}', Icons.person_outline, const Color(0xFF9C27B0), onTap: () => widget.onNavigate?.call(1))),
+                  Expanded(child: _buildSummaryCard('Users', '${_stats.users}', Icons.person_outline, const Color(0xFF9C27B0), onTap: () => widget.onNavigate?.call(1))),
                 ],
               )
             else
               Column(
                 children: [
                   Row(children: [
-                    Expanded(child: _buildSummaryCard('Espaces', '${_stats.spaces}', Icons.door_front_door_outlined, const Color(0xFF4CAF50), onTap: () => widget.onNavigate?.call(2))),
+                    Expanded(child: _buildSummaryCard('Spaces', '${_stats.spaces}', Icons.door_front_door_outlined, const Color(0xFF4CAF50), onTap: () => widget.onNavigate?.call(2))),
                     const SizedBox(width: 16),
-                    Expanded(child: _buildSummaryCard('Gestionnaires', '${_stats.managers}', Icons.people_outline, const Color(0xFFFF9800), onTap: () => widget.onNavigate?.call(1))),
+                    Expanded(child: _buildSummaryCard('Managers', '${_stats.managers}', Icons.people_outline, const Color(0xFFFF9800), onTap: () => widget.onNavigate?.call(1))),
                   ]),
                   const SizedBox(height: 16),
                   Row(children: [
-                    Expanded(child: _buildSummaryCard('Réservations', '${_stats.totalReservations}', Icons.calendar_today_outlined, const Color(0xFF2196F3), onTap: () => widget.onNavigate?.call(3))),
+                    Expanded(child: _buildSummaryCard('Reservations', '${_stats.totalReservations}', Icons.calendar_today_outlined, const Color(0xFF2196F3), onTap: () => widget.onNavigate?.call(3))),
                     const SizedBox(width: 16),
-                    Expanded(child: _buildSummaryCard('Utilisateurs', '${_stats.users}', Icons.person_outline, const Color(0xFF9C27B0), onTap: () => widget.onNavigate?.call(1))),
+                    Expanded(child: _buildSummaryCard('Users', '${_stats.users}', Icons.person_outline, const Color(0xFF9C27B0), onTap: () => widget.onNavigate?.call(1))),
                   ]),
                 ],
               ),
@@ -173,18 +173,18 @@ class _DashboardContentState extends State<DashboardContent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Résumé général',
+          const Text('General Summary',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF1A1A2E))),
           const SizedBox(height: 24),
-          _buildSummaryRow('Espace le plus réservé', _stats.mostReservedSpace),
+          _buildSummaryRow('Most reserved space', _stats.mostReservedSpace),
           const SizedBox(height: 16),
-          _buildSummaryRow('Gestionnaire le plus actif', _stats.mostActiveManager),
+          _buildSummaryRow('Most active manager', _stats.mostActiveManager),
           const SizedBox(height: 16),
-          _buildSummaryRow('Réservations confirmées', '${_stats.confirmed}'),
+          _buildSummaryRow('Confirmed reservations', '${_stats.confirmed}'),
           const SizedBox(height: 16),
-          _buildSummaryRow('Réservations annulées', '${_stats.cancelled}'),
+          _buildSummaryRow('Cancelled reservations', '${_stats.cancelled}'),
           const SizedBox(height: 16),
-          _buildSummaryRow('Réservations en attente', '${_stats.pending}'),
+          _buildSummaryRow('Pending reservations', '${_stats.pending}'),
         ],
       ),
     );
@@ -221,11 +221,11 @@ class _DashboardContentState extends State<DashboardContent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Dernières réservations',
+          const Text('Latest reservations',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF1A1A2E))),
           const SizedBox(height: 16),
           if (_recentReservations.isEmpty)
-            const Text('Aucune réservation récente.',
+            const Text('No recent reservations.',
                 style: TextStyle(color: Color(0xFF777777)))
           else
             ..._recentReservations
@@ -239,9 +239,11 @@ class _DashboardContentState extends State<DashboardContent> {
   Widget _buildReservationItem(String user, String space, String status) {
     Color iconColor;
     switch (status) {
+      case 'Confirmed':
       case 'Confirmée':
         iconColor = Colors.green;
         break;
+      case 'Pending':
       case 'En attente':
         iconColor = Colors.orange;
         break;

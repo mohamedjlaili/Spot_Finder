@@ -12,6 +12,8 @@ class HomeSpace {
   final String type;
   final String location;
   final String batimentName;
+  final double? latitude;
+  final double? longitude;
   final int capacity;
   final int seatsLeft;
   final String status;
@@ -27,6 +29,8 @@ class HomeSpace {
     required this.type,
     required this.location,
     required this.batimentName,
+    this.latitude,
+    this.longitude,
     required this.capacity,
     required this.seatsLeft,
     required this.status,
@@ -51,6 +55,8 @@ class HomeSpace {
         type: j['type'] as String? ?? '',
         location: j['location'] as String? ?? '',
         batimentName: j['batimentName'] as String? ?? '',
+        latitude: (j['latitude'] as num?)?.toDouble(),
+        longitude: (j['longitude'] as num?)?.toDouble(),
         capacity: j['capacity'] as int? ?? 0,
         seatsLeft: j['seatsLeft'] as int? ?? 0,
         status: j['status'] as String? ?? 'disponible',

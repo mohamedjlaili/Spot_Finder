@@ -55,6 +55,8 @@ class Batiment {
   final String nom;
   final String adresse;
   final String description;
+  final double? latitude;
+  final double? longitude;
   final List<BatimentImage> images;
   final List<BatimentSalle> salles;
 
@@ -63,6 +65,8 @@ class Batiment {
     required this.nom,
     required this.adresse,
     required this.description,
+    this.latitude,
+    this.longitude,
     required this.images,
     required this.salles,
   });
@@ -72,6 +76,8 @@ class Batiment {
         nom: j['nom'] as String? ?? '',
         adresse: j['adresse'] as String? ?? '',
         description: j['description'] as String? ?? '',
+        latitude: (j['latitude'] as num?)?.toDouble(),
+        longitude: (j['longitude'] as num?)?.toDouble(),
         images: (j['images'] as List<dynamic>? ?? [])
             .map((e) => BatimentImage.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -300,8 +306,12 @@ class ManagerService {
     required String adresse,
     required String description,
     String label = '',
+    double? latitude,
+    double? longitude,
+    List<({String name, List<int> bytes})> photos = const [],
   }) async {
     try {
+      // Step 1: Create the building record via JSON POST.
       final response = await http
           .post(
             Uri.parse('$_baseUrl/api/manager-dashboard/batiment'),
@@ -310,20 +320,52 @@ class ManagerService {
               'nom': nom,
               'adresse': adresse,
               'description': description,
-              'label': label,
+              if (label.isNotEmpty) 'label': label,
+              if (latitude  != null) 'latitude':  latitude,
+              if (longitude != null) 'longitude': longitude,
             }),
           )
           .timeout(const Duration(seconds: 15));
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        return ManagerResult.success(Batiment.fromJson(data));
+      if (response.statusCode != 200) {
+        return ManagerResult.failure(_parseError(response));
       }
-      return ManagerResult.failure(_parseError(response));
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      Batiment batiment = Batiment.fromJson(data);
+
+      // Step 2: Upload each photo using the proven /api/upload endpoint.
+      if (photos.isNotEmpty) {
+        final uploadedImages = <BatimentImage>[];
+        for (final photo in photos) {
+          final imgResult = await uploadBatimentImageBytes(
+            batimentId: batiment.id,
+            bytes: photo.bytes,
+            fileName: photo.name,
+          );
+          if (imgResult.success) {
+            uploadedImages.add(imgResult.data!);
+          }
+        }
+        // Rebuild the model with uploaded images attached.
+        batiment = Batiment(
+          id:          batiment.id,
+          nom:         batiment.nom,
+          adresse:     batiment.adresse,
+          description: batiment.description,
+          latitude:    batiment.latitude,
+          longitude:   batiment.longitude,
+          images:      uploadedImages,
+          salles:      batiment.salles,
+        );
+      }
+
+      return ManagerResult.success(batiment);
     } on Exception catch (e) {
       return ManagerResult.failure('Erreur réseau: $e');
     }
   }
+
 
   static Future<ManagerResult<Batiment>> updateBatiment({
     required int id,

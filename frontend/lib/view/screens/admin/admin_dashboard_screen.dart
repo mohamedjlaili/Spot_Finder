@@ -29,11 +29,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   ];
 
   final List<String> _menuTitles = [
-    'Tableau de bord',
-    'Gestionnaires',
-    'Espaces',
-    'Réservations',
-    'Statistiques',
+    'Dashboard',
+    'Managers',
+    'Spaces',
+    'Reservations',
+    'Statistics',
   ];
 
   final List<IconData> _menuIcons = [
@@ -133,7 +133,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
                 if (!isMobile)
                   const Text(
-                    'Gestion de la plateforme coworking',
+                    'Coworking platform management',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey,
@@ -216,7 +216,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             child: ListTile(
               leading: const Icon(Icons.logout, color: Colors.redAccent),
               title: const Text(
-                'Déconnexion',
+                'Log out',
                 style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
               ),
               onTap: () async {
@@ -224,12 +224,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   context: context,
                   builder: (ctx) => AlertDialog(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    title: const Text('Déconnexion', style: TextStyle(fontWeight: FontWeight.bold)),
-                    content: const Text('Êtes-vous sûr de vouloir vous déconnecter ?'),
+                    title: const Text('Log out', style: TextStyle(fontWeight: FontWeight.bold)),
+                    content: const Text('Are you sure you want to log out?'),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('Annuler', style: TextStyle(color: Colors.grey)),
+                        child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
                       ),
                       ElevatedButton(
                         onPressed: () => Navigator.pop(ctx, true),
@@ -237,7 +237,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           backgroundColor: Colors.redAccent,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
-                        child: const Text('Déconnecter'),
+                        child: const Text('Log out'),
                       ),
                     ],
                   ),

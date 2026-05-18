@@ -86,7 +86,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 28),
 
         Text(
-          'Mot de passe oublié ?',
+          'Forgot password?',
           style: GoogleFonts.poppins(
             fontSize: 26,
             fontWeight: FontWeight.w700,
@@ -102,7 +102,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 10),
 
         Text(
-          'Entrez votre email pour recevoir\nun lien de réinitialisation',
+          'Enter your email to receive\na reset link',
           style: GoogleFonts.inter(
             fontSize: 14,
             color: AppColor.textSecondaryColor,
@@ -116,15 +116,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 40),
 
         SpotFinderTextField(
-          label: 'Email de récupération',
+          label: 'Recovery email',
           hintText: 'votre@email.com',
           controller: _emailController,
           prefixIcon: Icons.email_outlined,
           keyboardType: TextInputType.emailAddress,
           validator: (value) {
-            if (value == null || value.trim().isEmpty) return 'Email requis';
+            if (value == null || value.trim().isEmpty) return 'Email required';
             final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-            if (!emailRegex.hasMatch(value)) return 'Adresse email invalide';
+            if (!emailRegex.hasMatch(value)) return 'Invalid email address';
             return null;
           },
         )
@@ -135,7 +135,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 28),
 
         SpotFinderButton(
-          text: 'Envoyer le lien',
+          text: 'Send link',
           onPressed: () {
             if (_formKey.currentState!.validate()) {
               // TODO: Implement password reset logic
@@ -154,7 +154,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               // TODO: Implement resend functionality
             },
             child: Text(
-              'Renvoyer un lien ?',
+              'Resend a link?',
               style: GoogleFonts.inter(
                 color: AppColor.buttonPrimaryColor,
                 fontSize: 14,

@@ -32,8 +32,10 @@ class _ReservationsContentState extends State<ReservationsContent> {
 
   Color _statusBg(String status) {
     switch (status) {
+      case 'Confirmed':
       case 'Confirmée':
         return const Color(0xFFE8F5E9);
+      case 'Pending':
       case 'En attente':
         return const Color(0xFFFFF3E0);
       default:
@@ -43,8 +45,10 @@ class _ReservationsContentState extends State<ReservationsContent> {
 
   Color _statusColor(String status) {
     switch (status) {
+      case 'Confirmed':
       case 'Confirmée':
         return const Color(0xFF2E7D32);
+      case 'Pending':
       case 'En attente':
         return const Color(0xFFE65100);
       default:
@@ -57,13 +61,13 @@ class _ReservationsContentState extends State<ReservationsContent> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Supprimer la réservation',
+        title: const Text('Delete reservation',
             style: TextStyle(fontWeight: FontWeight.bold)),
-        content: Text('Voulez-vous vraiment supprimer la réservation de ${r.name} ?'),
+        content: Text('Are you sure you want to delete ${r.name}\'s reservation?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -71,7 +75,7 @@ class _ReservationsContentState extends State<ReservationsContent> {
               backgroundColor: Colors.redAccent,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Supprimer'),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -84,7 +88,7 @@ class _ReservationsContentState extends State<ReservationsContent> {
         setState(() => _reservations.removeWhere((res) => res.id == r.id));
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Réservation supprimée.'),
+            content: Text('Reservation deleted.'),
             backgroundColor: Color(0xFF43A047),
             behavior: SnackBarBehavior.floating,
           ),
@@ -92,7 +96,7 @@ class _ReservationsContentState extends State<ReservationsContent> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.errorMessage ?? 'Erreur lors de la suppression.'),
+            content: Text(result.errorMessage ?? 'Error during deletion.'),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
           ),
@@ -107,7 +111,7 @@ class _ReservationsContentState extends State<ReservationsContent> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Liste des réservations',
+          'Reservations List',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -134,7 +138,7 @@ class _ReservationsContentState extends State<ReservationsContent> {
             ElevatedButton(
               onPressed: _loadReservations,
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF43A047)),
-              child: const Text('Réessayer'),
+              child: const Text('Retry'),
             ),
           ],
         ),
@@ -142,7 +146,7 @@ class _ReservationsContentState extends State<ReservationsContent> {
     }
     if (_reservations.isEmpty) {
       return const Center(
-        child: Text('Aucune réservation.',
+        child: Text('No reservations.',
             style: TextStyle(color: Color(0xFF555555))),
       );
     }

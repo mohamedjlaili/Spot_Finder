@@ -63,7 +63,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Mon Profil',
+                    'My Profile',
                     style: GoogleFonts.poppins(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
@@ -224,7 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
                 child: Text(
-                  'Étudiant ✦',
+                  'Student ✦',
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 12,
@@ -240,11 +240,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // ── Stats row ─────────────────────────────────────────
               Row(
                 children: [
-                  Expanded(child: _buildStat('12', 'Réservations')),
+                  Expanded(child: _buildStat('12', 'Reservations')),
                   _buildStatDivider(),
-                  Expanded(child: _buildStat('5', 'Favoris')),
+                  Expanded(child: _buildStat('5', 'Favorites')),
                   _buildStatDivider(),
-                  Expanded(child: _buildStat('4.8', 'Avis moyen')),
+                  Expanded(child: _buildStat('4.8', 'Avg Rating')),
                 ],
               )
                   .animate()
@@ -257,8 +257,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ...[
                 _ProfileMenuItem(
                   icon: Icons.person_outline_rounded,
-                  title: 'Modifier le profil',
-                  subtitle: 'Nom, photo, informations',
+                  title: 'Edit Profile',
+                  subtitle: 'Name, photo, information',
                   gradient: const LinearGradient(
                     colors: [AppColor.buttonPrimaryColor, AppColor.buttonSecondaryColor],
                   ),
@@ -273,8 +273,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 _ProfileMenuItem(
                   icon: Icons.favorite_rounded,
-                  title: 'Mes Favoris',
-                  subtitle: 'Espaces sauvegardés',
+                  title: 'My Favorites',
+                  subtitle: 'Saved spaces',
                   gradient: const LinearGradient(
                     colors: [AppColor.accentFuchsia, AppColor.buttonSecondaryColor],
                   ),
@@ -287,7 +287,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _ProfileMenuItem(
                   icon: Icons.notifications_outlined,
                   title: 'Notifications',
-                  subtitle: 'Gérer mes alertes',
+                  subtitle: 'Manage my alerts',
                   gradient: const LinearGradient(
                     colors: [AppColor.accentTeal, AppColor.buttonPrimaryColor],
                   ),
@@ -296,8 +296,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 _ProfileMenuItem(
                   icon: Icons.help_outline_rounded,
-                  title: 'Aide & Support',
-                  subtitle: 'FAQ, contactez-nous',
+                  title: 'Help & Support',
+                  subtitle: 'FAQ, contact us',
                   gradient: const LinearGradient(
                     colors: [AppColor.accentAmber, Color(0xFFF97316)],
                   ),
@@ -333,7 +333,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'Se déconnecter',
+                        'Log out',
                         style: GoogleFonts.poppins(
                           color: AppColor.errorColor,
                           fontWeight: FontWeight.w600,

@@ -55,7 +55,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
               const SizedBox(width: 8),
               Text(
-                'Compte créé ! Connectez-vous.',
+                'Account created! Log in.',
                 style: GoogleFonts.inter(color: Colors.white),
               ),
             ],
@@ -74,7 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            result.errorMessage ?? 'Inscription échouée. Réessayez.',
+            result.errorMessage ?? 'Registration failed. Try again.',
             style: GoogleFonts.inter(color: Colors.white),
           ),
           backgroundColor: AppColor.errorColor,
@@ -122,7 +122,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         // ── Header ────────────────────────────────────────────────
         Text(
-          'Créer un compte',
+          'Create an account',
           style: GoogleFonts.poppins(
             fontSize: 28,
             fontWeight: FontWeight.w700,
@@ -137,7 +137,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const SizedBox(height: 6),
 
         Text(
-          'Rejoignez la communauté SpotFinder ✨',
+          'Join the SpotFinder community ✨',
           style: GoogleFonts.inter(
             fontSize: 14,
             color: AppColor.textSecondaryColor,
@@ -150,13 +150,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         // ── Username ──────────────────────────────────────────────
         SpotFinderTextField(
-          label: 'Nom d\'utilisateur',
+          label: 'Username',
           hintText: 'johnDoe',
           controller: _usernameController,
           prefixIcon: Icons.person_outline_rounded,
           validator: (value) {
-            if (value == null || value.trim().isEmpty) return 'Nom d\'utilisateur requis';
-            if (value.trim().length < 3) return 'Minimum 3 caractères';
+            if (value == null || value.trim().isEmpty) return 'Username required';
+            if (value.trim().length < 3) return 'Minimum 3 characters';
             return null;
           },
         )
@@ -174,9 +174,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
           prefixIcon: Icons.email_outlined,
           keyboardType: TextInputType.emailAddress,
           validator: (value) {
-            if (value == null || value.trim().isEmpty) return 'Email requis';
+            if (value == null || value.trim().isEmpty) return 'Email required';
             final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-            if (!emailRegex.hasMatch(value.trim())) return 'Adresse email invalide';
+            if (!emailRegex.hasMatch(value.trim())) return 'Invalid email address';
             return null;
           },
         )
@@ -188,7 +188,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         // ── Password ──────────────────────────────────────────────
         SpotFinderTextField(
-          label: 'Mot de passe',
+          label: 'Password',
           hintText: '••••••••',
           controller: _passwordController,
           prefixIcon: Icons.lock_outline_rounded,
@@ -202,8 +202,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
           ),
           validator: (value) {
-            if (value == null || value.trim().isEmpty) return 'Mot de passe requis';
-            if (value.length < 6) return 'Minimum 6 caractères';
+            if (value == null || value.trim().isEmpty) return 'Password required';
+            if (value.length < 6) return 'Minimum 6 characters';
             return null;
           },
         )
@@ -215,7 +215,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         // ── Confirm Password ──────────────────────────────────────
         SpotFinderTextField(
-          label: 'Confirmer le mot de passe',
+          label: 'Confirm password',
           hintText: '••••••••',
           controller: _confirmPasswordController,
           prefixIcon: Icons.lock_outline_rounded,
@@ -229,8 +229,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
           ),
           validator: (value) {
-            if (value == null || value.trim().isEmpty) return 'Confirmez votre mot de passe';
-            if (value != _passwordController.text) return 'Les mots de passe ne correspondent pas';
+            if (value == null || value.trim().isEmpty) return 'Confirm your password';
+            if (value != _passwordController.text) return 'Passwords do not match';
             return null;
           },
         )
@@ -242,7 +242,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         // ── Register button ───────────────────────────────────────
         SpotFinderButton(
-          text: _isLoading ? '' : 'Créer mon compte',
+          text: _isLoading ? '' : 'Create my account',
           onPressed: _isLoading ? () {} : _handleRegister,
           child: _isLoading
               ? const SizedBox(
@@ -265,7 +265,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Column(
           children: [
             Text(
-              'En créant un compte, vous acceptez nos',
+              'By creating an account, you agree to our',
               style: GoogleFonts.inter(
                 color: AppColor.textSecondaryColor,
                 fontSize: 12,
@@ -278,7 +278,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 GestureDetector(
                   onTap: () {},
                   child: Text(
-                    'Conditions d\'utilisation',
+                    'Terms of Service',
                     style: GoogleFonts.inter(
                       color: AppColor.buttonPrimaryColor,
                       fontSize: 12,
@@ -301,7 +301,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
                   ),
                   child: Text(
-                    'Politique de confidentialité',
+                    'Privacy Policy',
                     style: GoogleFonts.inter(
                       color: AppColor.buttonPrimaryColor,
                       fontSize: 12,
@@ -325,7 +325,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Déjà un compte ? ',
+              'Already have an account? ',
               style: GoogleFonts.inter(
                 color: AppColor.textSecondaryColor,
                 fontSize: 13,
@@ -334,7 +334,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             GestureDetector(
               onTap: () => Navigator.pop(context),
               child: Text(
-                'Se connecter',
+                'Log in',
                 style: GoogleFonts.poppins(
                   color: AppColor.buttonPrimaryColor,
                   fontWeight: FontWeight.w600,
